@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "task": "演示:等橙色目标出现→点它,重复 5 次,最后等到完成标志",
+  "steps": [
+    { "name": "wait_for", "input": { "image": "target.png", "timeout": 10 } },
+    { "name": "click_image", "input": { "image": "target.png" }, "after": 0.1 },
+    { "name": "wait_for", "input": { "image": "target.png", "timeout": 10 } },
+    { "name": "click_image", "input": { "image": "target.png" }, "after": 0.1 },
+    { "name": "wait_for", "input": { "image": "target.png", "timeout": 10 } },
+    { "name": "click_image", "input": { "image": "target.png" }, "after": 0.1 },
+    { "name": "wait_for", "input": { "image": "target.png", "timeout": 10 } },
+    { "name": "click_image", "input": { "image": "target.png" }, "after": 0.1 },
+    { "name": "wait_for", "input": { "image": "target.png", "timeout": 10 } },
+    { "name": "click_image", "input": { "image": "target.png" }, "after": 0.1 },
+    { "name": "wait_for", "input": { "image": "done.png", "timeout": 5 } }
+  ]
+}

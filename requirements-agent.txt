@@ -1,0 +1,13 @@
+# 通用 agent 服务(computer_server.py)只需要这些;不需要 anthropic
+mss
+pyautogui
+pyperclip
+Pillow
+numpy
+opencv-python
+# 窗口功能:Windows 不需要额外的包;macOS 需要  pyobjc-framework-Quartz;Linux 需要系统包 wmctrl
+# 仅示例/自测用:
+# mcp          (examples/mcp_client.py)
+# openai       (examples/openai_agent.py)
+# google-genai (examples/gemini_agent.py)
+# anthropic    (examples/anthropic_agent.py)

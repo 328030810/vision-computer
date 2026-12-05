@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "task": "Example: sign in to a demo app and wait for the welcome screen",
+  "screen": [1920, 1080],
+  "steps": [
+    {
+      "name": "wait_for",
+      "input": {"image": "email_field.png", "timeout": 10, "threshold": 0.85},
+      "after": 0.1
+    },
+    {
+      "name": "click_image",
+      "input": {"image": "email_field.png", "timeout": 5},
+      "after": 0.2
+    },
+    {
+      "name": "type",
+      "input": {"text": "user@example.com"},
+      "after": 0.2
+    },
+    {
+      "name": "click_image",
+      "input": {"image": "submit_button.png", "timeout": 5},
+      "after": 0.5
+    },
+    {
+      "name": "wait_for",
+      "input": {"image": "welcome_banner.png", "timeout": 15, "threshold": 0.85},
+      "after": 0.1
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "task": "演示:自动点橙色圆形目标,直到出现绿色完成标志",
+  "goal": "The test page shows an orange round target at random places. Click each one until a green 'done' badge appears. A popup titled 'unexpected popup' may appear and must be closed (click its button or press Esc).",
+  "rules": [
+    {
+      "name": "橙色目标",
+      "image": "target.png",
+      "threshold": 0.9,
+      "cooldown": 0.3,
+      "after": 0.05,
+      "actions": [{ "name": "left_click", "at": "match" }]
+    }
+  ],
+  "idle": [
+    { "name": "中间的灰色准星(正常等待时一直在)", "image": "idle.png", "threshold": 0.9 }
+  ],
+  "stop_when": { "image": "done.png", "threshold": 0.9 },
+  "unknown_after": 3
+}

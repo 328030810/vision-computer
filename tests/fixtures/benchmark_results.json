@@ -1,0 +1,865 @@
+{
+  "generated_at": "2026-12-05T16:55:07.135554+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "match_backend": "opencv",
+    "numpy": "2.5.5",
+    "cv2": "5.1.0",
+    "PIL": "12.3.0"
+  },
+  "accuracy": {
+    "tolerance_px": 5.0,
+    "threshold": 0.85,
+    "positive_correct": 28,
+    "positive_total": 30,
+    "negative_correct": 1,
+    "negative_total": 1,
+    "correct": 29,
+    "total": 31,
+    "ratio": 0.9355,
+    "positive_ratio": 0.9333,
+    "failures": [
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "settings_text",
+        "found": false,
+        "confidence": 0.8151,
+        "bbox_delta_px": 1.0
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "green_triangle",
+        "found": true,
+        "confidence": 0.9969,
+        "bbox_delta_px": 15.0
+      }
+    ],
+    "cases": [
+      {
+        "scene": "scene_a_640x480.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          80.0,
+          80.0,
+          140.0,
+          140.0
+        ],
+        "expected_bbox": [
+          80.0,
+          80.0,
+          140.0,
+          140.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_a_640x480.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          300.0,
+          70.0,
+          360.0,
+          130.0
+        ],
+        "expected_bbox": [
+          300.0,
+          70.0,
+          360.0,
+          130.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_a_640x480.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          410.0,
+          80.0,
+          530.0,
+          140.0
+        ],
+        "expected_bbox": [
+          410.0,
+          80.0,
+          530.0,
+          140.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_a_640x480.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          74.0,
+          320.0,
+          189.0,
+          358.0
+        ],
+        "expected_bbox": [
+          74.0,
+          320.0,
+          189.0,
+          358.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_a_640x480.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          420.0,
+          300.0,
+          520.0,
+          355.0
+        ],
+        "expected_bbox": [
+          420.0,
+          300.0,
+          520.0,
+          355.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 0.9821,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          240.0,
+          160.0,
+          315.0,
+          235.0
+        ],
+        "expected_bbox": [
+          240.0,
+          160.0,
+          315.0,
+          235.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 0.9798,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          700.0,
+          140.0,
+          775.0,
+          215.0
+        ],
+        "expected_bbox": [
+          700.0,
+          140.0,
+          775.0,
+          215.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 0.998,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          950.0,
+          160.0,
+          1100.0,
+          235.0
+        ],
+        "expected_bbox": [
+          950.0,
+          160.0,
+          1100.0,
+          235.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": false,
+        "confidence": 0.8151,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          171.0,
+          520.0,
+          315.0,
+          568.0
+        ],
+        "expected_bbox": [
+          172.0,
+          519.0,
+          314.0,
+          567.0
+        ],
+        "bbox_delta_px": 1.0,
+        "correct": false
+      },
+      {
+        "scene": "scene_b_1280x720.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 0.8957,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          850.0,
+          480.0,
+          975.0,
+          549.0
+        ],
+        "expected_bbox": [
+          850.0,
+          480.0,
+          975.0,
+          549.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 0.9811,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "bbox": [
+          420.0,
+          240.0,
+          510.0,
+          330.0
+        ],
+        "expected_bbox": [
+          420.0,
+          240.0,
+          510.0,
+          330.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 0.9968,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "bbox": [
+          1050.0,
+          220.0,
+          1140.0,
+          310.0
+        ],
+        "expected_bbox": [
+          1050.0,
+          220.0,
+          1140.0,
+          310.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 0.9969,
+        "scale": [
+          1.25,
+          1.25
+        ],
+        "bbox": [
+          1465.0,
+          240.0,
+          1615.0,
+          315.0
+        ],
+        "expected_bbox": [
+          1450.0,
+          240.0,
+          1630.0,
+          330.0
+        ],
+        "bbox_delta_px": 15.0,
+        "correct": false
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": true,
+        "confidence": 0.8789,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "bbox": [
+          270.0,
+          780.0,
+          442.0,
+          837.0
+        ],
+        "expected_bbox": [
+          271.0,
+          780.0,
+          440.0,
+          836.0
+        ],
+        "bbox_delta_px": 2.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_c_1920x1080.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 0.9526,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "bbox": [
+          1300.0,
+          720.0,
+          1450.0,
+          802.0
+        ],
+        "expected_bbox": [
+          1300.0,
+          720.0,
+          1450.0,
+          802.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_d_1280x720_native.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          200.0,
+          160.0,
+          260.0,
+          220.0
+        ],
+        "expected_bbox": [
+          200.0,
+          160.0,
+          260.0,
+          220.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_d_1280x720_native.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          700.0,
+          140.0,
+          760.0,
+          200.0
+        ],
+        "expected_bbox": [
+          700.0,
+          140.0,
+          760.0,
+          200.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_d_1280x720_native.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          900.0,
+          160.0,
+          1020.0,
+          220.0
+        ],
+        "expected_bbox": [
+          900.0,
+          160.0,
+          1020.0,
+          220.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_d_1280x720_native.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          194.0,
+          500.0,
+          309.0,
+          538.0
+        ],
+        "expected_bbox": [
+          194.0,
+          500.0,
+          309.0,
+          538.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_d_1280x720_native.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          900.0,
+          480.0,
+          1000.0,
+          535.0
+        ],
+        "expected_bbox": [
+          900.0,
+          480.0,
+          1000.0,
+          535.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_e_640x480_scaled075.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 0.9782,
+        "scale": [
+          0.75,
+          0.75
+        ],
+        "bbox": [
+          120.0,
+          120.0,
+          165.0,
+          165.0
+        ],
+        "expected_bbox": [
+          120.0,
+          120.0,
+          165.0,
+          165.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_e_640x480_scaled075.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 0.9651,
+        "scale": [
+          0.75,
+          0.75
+        ],
+        "bbox": [
+          380.0,
+          100.0,
+          425.0,
+          145.0
+        ],
+        "expected_bbox": [
+          380.0,
+          100.0,
+          425.0,
+          145.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_e_640x480_scaled075.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 0.9984,
+        "scale": [
+          0.75,
+          0.75
+        ],
+        "bbox": [
+          250.0,
+          250.0,
+          340.0,
+          295.0
+        ],
+        "expected_bbox": [
+          250.0,
+          250.0,
+          340.0,
+          295.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_e_640x480_scaled075.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": true,
+        "confidence": 0.9033,
+        "scale": [
+          0.75,
+          0.75
+        ],
+        "bbox": [
+          96.0,
+          361.0,
+          182.0,
+          389.0
+        ],
+        "expected_bbox": [
+          96.0,
+          361.0,
+          182.0,
+          388.0
+        ],
+        "bbox_delta_px": 1.0,
+        "correct": true
+      },
+      {
+        "scene": "scene_e_640x480_scaled075.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 0.9296,
+        "scale": [
+          0.75,
+          0.75
+        ],
+        "bbox": [
+          460.0,
+          320.0,
+          535.0,
+          361.0
+        ],
+        "expected_bbox": [
+          460.0,
+          320.0,
+          535.0,
+          361.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "duplicate_scene_640x480.png",
+        "target": "red_circle",
+        "template": "red_circle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          80.0,
+          80.0,
+          140.0,
+          140.0
+        ],
+        "expected_bbox": [
+          80.0,
+          80.0,
+          140.0,
+          140.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "duplicate_scene_640x480.png",
+        "target": "blue_square",
+        "template": "blue_square",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          100.0,
+          200.0,
+          160.0,
+          260.0
+        ],
+        "expected_bbox": [
+          100.0,
+          200.0,
+          160.0,
+          260.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "duplicate_scene_640x480.png",
+        "target": "green_triangle",
+        "template": "green_triangle",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          450.0,
+          80.0,
+          570.0,
+          140.0
+        ],
+        "expected_bbox": [
+          450.0,
+          80.0,
+          570.0,
+          140.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "duplicate_scene_640x480.png",
+        "target": "settings_text",
+        "template": "settings",
+        "found": true,
+        "confidence": 1.0,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          74.0,
+          400.0,
+          189.0,
+          438.0
+        ],
+        "expected_bbox": [
+          74.0,
+          400.0,
+          189.0,
+          438.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      },
+      {
+        "scene": "duplicate_scene_640x480.png",
+        "target": "ok_button",
+        "template": "ok_button",
+        "found": true,
+        "confidence": 0.9896,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "bbox": [
+          440.0,
+          400.0,
+          540.0,
+          455.0
+        ],
+        "expected_bbox": [
+          440.0,
+          400.0,
+          540.0,
+          455.0
+        ],
+        "bbox_delta_px": 0.0,
+        "correct": true
+      }
+    ]
+  },
+  "timing": {
+    "runs_per_resolution": 10,
+    "resolutions": {
+      "640x480": {
+        "runs": 10,
+        "avg_ms": 28.115,
+        "median_ms": 27.726,
+        "worst_ms": 31.157,
+        "best_ms": 27.067,
+        "stdev_ms": 1.24,
+        "image_size": [
+          640,
+          480
+        ],
+        "scene": "scene_a_640x480.png",
+        "target": "red_circle"
+      },
+      "1280x720": {
+        "runs": 10,
+        "avg_ms": 80.243,
+        "median_ms": 80.133,
+        "worst_ms": 82.016,
+        "best_ms": 79.184,
+        "stdev_ms": 0.85,
+        "image_size": [
+          1280,
+          720
+        ],
+        "scene": "scene_b_1280x720.png",
+        "target": "red_circle"
+      },
+      "1920x1080": {
+        "runs": 10,
+        "avg_ms": 193.526,
+        "median_ms": 193.809,
+        "worst_ms": 195.134,
+        "best_ms": 191.896,
+        "stdev_ms": 0.96,
+        "image_size": [
+          1920,
+          1080
+        ],
+        "scene": "scene_c_1920x1080.png",
+        "target": "red_circle"
+      }
+    },
+    "overall": {
+      "runs": 30,
+      "avg_ms": 100.628,
+      "median_ms": 80.133,
+      "worst_ms": 195.134,
+      "best_ms": 27.067,
+      "stdev_ms": 69.058
+    }
+  },
+  "ocr": {
+    "available": true,
+    "backend": "windows_media_ocr",
+    "runs": 3,
+    "avg_ms": 453.547,
+    "worst_ms": 458.24,
+    "correct": 3,
+    "total": 3,
+    "tolerance_px": 12.0,
+    "confidence_kind": "text_match"
+  },
+  "model": {
+    "available": false,
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "reason": "NOT VERIFIED: No model API key configured (set ANTHROPIC_API_KEY or VISION_MODEL_API_KEY)",
+    "live_call": "NOT VERIFIED: live model API call intentionally not run in this benchmark (requires an approved key and costs money)"
+  },
+  "finished_at": "2026-12-05T16:55:14.218352+00:00"
+}

@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "generated_by": "tests/fixtures/generate_fixtures.py",
+  "background": [
+    245,
+    245,
+    245
+  ],
+  "templates": {
+    "red_circle": {
+      "file": "template_red_circle.png",
+      "size": [
+        60,
+        60
+      ],
+      "crop": [
+        80,
+        80,
+        140,
+        140
+      ],
+      "source_scene": "scene_a_640x480.png"
+    },
+    "blue_square": {
+      "file": "template_blue_square.png",
+      "size": [
+        60,
+        60
+      ],
+      "crop": [
+        300,
+        70,
+        360,
+        130
+      ],
+      "source_scene": "scene_a_640x480.png"
+    },
+    "green_triangle": {
+      "file": "template_green_triangle.png",
+      "size": [
+        120,
+        60
+      ],
+      "crop": [
+        410,
+        80,
+        530,
+        140
+      ],
+      "source_scene": "scene_a_640x480.png"
+    },
+    "settings": {
+      "file": "template_settings.png",
+      "size": [
+        115,
+        38
+      ],
+      "crop": [
+        74,
+        320,
+        189,
+        358
+      ],
+      "source_scene": "scene_a_640x480.png"
+    },
+    "ok_button": {
+      "file": "template_ok_button.png",
+      "size": [
+        100,
+        55
+      ],
+      "crop": [
+        420,
+        300,
+        520,
+        355
+      ],
+      "source_scene": "scene_a_640x480.png"
+    }
+  },
+  "scenes": {
+    "scene_a_640x480.png": {
+      "size": [
+        640,
+        480
+      ],
+      "scale": 1.0,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            80,
+            80,
+            140,
+            140
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            300,
+            70,
+            360,
+            130
+          ],
+          "present": true
+        },
+        "green_triangle": {
+          "bbox": [
+            410,
+            80,
+            530,
+            140
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            80,
+            326,
+            183,
+            352
+          ],
+          "crop": [
+            74,
+            320,
+            189,
+            358
+          ],
+          "font_size": 28,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            420,
+            300,
+            520,
+            355
+          ],
+          "present": true
+        }
+      }
+    },
+    "scene_b_1280x720.png": {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.25,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            240,
+            160,
+            315,
+            235
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            700,
+            140,
+            775,
+            215
+          ],
+          "present": true
+        },
+        "green_triangle": {
+          "bbox": [
+            950,
+            160,
+            1100,
+            235
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            180,
+            527,
+            306,
+            559
+          ],
+          "crop": [
+            172,
+            519,
+            314,
+            567
+          ],
+          "font_size": 35,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            850,
+            480,
+            975,
+            549
+          ],
+          "present": true
+        }
+      }
+    },
+    "scene_c_1920x1080.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1.5,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            420,
+            240,
+            510,
+            330
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            1050,
+            220,
+            1140,
+            310
+          ],
+          "present": true
+        },
+        "green_triangle": {
+          "bbox": [
+            1450,
+            240,
+            1630,
+            330
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            280,
+            789,
+            431,
+            827
+          ],
+          "crop": [
+            271,
+            780,
+            440,
+            836
+          ],
+          "font_size": 42,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            1300,
+            720,
+            1450,
+            802
+          ],
+          "present": true
+        }
+      }
+    },
+    "scene_d_1280x720_native.png": {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            200,
+            160,
+            260,
+            220
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            700,
+            140,
+            760,
+            200
+          ],
+          "present": true
+        },
+        "green_triangle": {
+          "bbox": [
+            900,
+            160,
+            1020,
+            220
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            200,
+            506,
+            303,
+            532
+          ],
+          "crop": [
+            194,
+            500,
+            309,
+            538
+          ],
+          "font_size": 28,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            900,
+            480,
+            1000,
+            535
+          ],
+          "present": true
+        }
+      }
+    },
+    "scene_e_640x480_scaled075.png": {
+      "size": [
+        640,
+        480
+      ],
+      "scale": 0.75,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            120,
+            120,
+            165,
+            165
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            380,
+            100,
+            425,
+            145
+          ],
+          "present": true
+        },
+        "green_triangle": {
+          "bbox": [
+            250,
+            250,
+            340,
+            295
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            100,
+            365,
+            178,
+            384
+          ],
+          "crop": [
+            96,
+            361,
+            182,
+            388
+          ],
+          "font_size": 21,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            460,
+            320,
+            535,
+            361
+          ],
+          "present": true
+        }
+      }
+    },
+    "duplicate_scene_640x480.png": {
+      "size": [
+        640,
+        480
+      ],
+      "scale": 1.0,
+      "kind": "ui_scene",
+      "targets": {
+        "red_circle": {
+          "bbox": [
+            80,
+            80,
+            140,
+            140
+          ],
+          "present": true
+        },
+        "blue_square": {
+          "bbox": [
+            100,
+            200,
+            160,
+            260
+          ],
+          "present": true,
+          "duplicates": [
+            [
+              400,
+              300,
+              460,
+              360
+            ]
+          ]
+        },
+        "green_triangle": {
+          "bbox": [
+            450,
+            80,
+            570,
+            140
+          ],
+          "present": true
+        },
+        "settings_text": {
+          "text": "Settings",
+          "glyph_bbox": [
+            80,
+            406,
+            183,
+            432
+          ],
+          "crop": [
+            74,
+            400,
+            189,
+            438
+          ],
+          "font_size": 28,
+          "present": true
+        },
+        "ok_button": {
+          "bbox": [
+            440,
+            400,
+            540,
+            455
+          ],
+          "present": true
+        }
+      }
+    },
+    "negative_scene_640x480.png": {
+      "size": [
+        640,
+        480
+      ],
+      "scale": 1.0,
+      "kind": "negative",
+      "targets": {}
+    },
+    "text_scene_900x500.png": {
+      "size": [
+        900,
+        500
+      ],
+      "scale": 1.0,
+      "kind": "text",
+      "targets": {},
+      "ocr_targets": {
+        "Settings": {
+          "present": true,
+          "bboxes": [
+            [
+              100,
+              79,
+              274,
+              124
+            ],
+            [
+              560,
+              349,
+              734,
+              394
+            ]
+          ],
+          "glyph_bboxes": [
+            [
+              100,
+              79,
+              274,
+              124
+            ],
+            [
+              560,
+              349,
+              734,
+              394
+            ]
+          ]
+        },
+        "Cancel": {
+          "present": true,
+          "bboxes": [
+            [
+              100,
+              264,
+              251,
+              299
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "benchmark_scenes": {
+    "640x480": {
+      "scene": "scene_a_640x480.png",
+      "target": "red_circle"
+    },
+    "1280x720": {
+      "scene": "scene_b_1280x720.png",
+      "target": "red_circle"
+    },
+    "1920x1080": {
+      "scene": "scene_c_1920x1080.png",
+      "target": "red_circle"
+    }
+  }
+}

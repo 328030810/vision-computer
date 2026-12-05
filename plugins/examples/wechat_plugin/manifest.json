@@ -1,0 +1,15 @@
+{
+  "name": "wechat_plugin",
+  "version": "1.0.0",
+  "description": "Find a WeChat contact by visible name and send a message through the desktop client.",
+  "author": "Vision Computer examples",
+  "entrypoint": "plugin.py:WeChatPlugin",
+  "dependencies": {},
+  "min_core_version": "1.0.0",
+  "api_version": "1.0",
+  "capabilities": ["wechat", "ocr_lookup", "keyboard"],
+  "metadata": {
+    "verification": "NOT VERIFIED",
+    "verification_reason": "WeChat desktop was not available in this environment; handlers were not exercised against the real application."
+  }
+}

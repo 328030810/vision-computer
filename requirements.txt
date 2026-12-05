@@ -1,0 +1,7 @@
+anthropic
+mss
+pyautogui
+pyperclip
+Pillow
+numpy
+opencv-python

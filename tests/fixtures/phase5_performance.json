@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-12-05T16:55:14.219861+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "pyautogui": "0.9.54",
+    "display_size": [
+      1024,
+      768
+    ],
+    "session": "session-0/no-input-desktop",
+    "mss": "10.2.0",
+    "opencv": "5.1.0",
+    "numpy": "2.5.5",
+    "foreground_window": 0,
+    "interactive_desktop": false
+  },
+  "screenshot": {
+    "attempts": 10,
+    "successes": 0,
+    "failures": 10,
+    "attempt_latency": {
+      "runs": 10,
+      "avg_ms": 0.3129,
+      "median_ms": 0.2824,
+      "best_ms": 0.2555,
+      "worst_ms": 0.5796,
+      "stdev_ms": 0.0909,
+      "samples_ms": [
+        0.5796,
+        0.285,
+        0.2752,
+        0.2622,
+        0.274,
+        0.3147,
+        0.2843,
+        0.2555,
+        0.3183,
+        0.2804
+      ]
+    },
+    "last_error": "ComputerError: screen capture failed on this desktop session: mss: ScreenShotError: Windows graphics function failed (no error provided): BitBlt | PIL.ImageGrab: OSError: screen grab failed",
+    "status": "NOT VERIFIED",
+    "reason": "mss BitBlt + PIL.ImageGrab are rejected by this session-0 desktop; capture attempt latency measured, successful screenshot latency unavailable"
+  },
+  "click": {
+    "status": "CALL_PATH_VERIFIED_INJECTION_NOT_VERIFIED",
+    "reason": "pyautogui.click() was called for real 10 times but session 0 has no interactive input desktop; the call latency is measured, physical delivery is NOT VERIFIED",
+    "real_pyautogui_click": {
+      "runs": 10,
+      "avg_ms": 0.0195,
+      "median_ms": 0.0144,
+      "best_ms": 0.0116,
+      "worst_ms": 0.0559,
+      "stdev_ms": 0.0129,
+      "samples_ms": [
+        0.0559,
+        0.0248,
+        0.0162,
+        0.0157,
+        0.0214,
+        0.0132,
+        0.0123,
+        0.0119,
+        0.0116,
+        0.0116
+      ]
+    },
+    "engine_dry_run_click": {
+      "runs": 10,
+      "avg_ms": 0.0264,
+      "median_ms": 0.0221,
+      "best_ms": 0.021,
+      "worst_ms": 0.0564,
+      "stdev_ms": 0.0104,
+      "samples_ms": [
+        0.0564,
+        0.0303,
+        0.025,
+        0.0232,
+        0.0227,
+        0.0214,
+        0.0215,
+        0.021,
+        0.0212,
+        0.021
+      ]
+    },
+    "pointer_before": [
+      0,
+      0
+    ],
+    "pointer_after": [
+      0,
+      0
+    ]
+  },
+  "locate": {
+    "1280x720": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "runs": 10,
+      "status": "VERIFIED",
+      "found": 10,
+      "avg_confidence": 1.0,
+      "expected_bbox": [
+        426,
+        240,
+        96,
+        48
+      ],
+      "timing": {
+        "runs": 10,
+        "avg_ms": 89.0564,
+        "median_ms": 89.0484,
+        "best_ms": 86.8572,
+        "worst_ms": 90.7586,
+        "stdev_ms": 1.1228,
+        "samples_ms": [
+          88.6788,
+          89.3102,
+          90.7131,
+          89.201,
+          86.8572,
+          89.6137,
+          88.6671,
+          87.8682,
+          88.8959,
+          90.7586
+        ]
+      }
+    },
+    "1920x1080": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "runs": 10,
+      "status": "VERIFIED",
+      "found": 10,
+      "avg_confidence": 1.0,
+      "expected_bbox": [
+        640,
+        360,
+        96,
+        48
+      ],
+      "timing": {
+        "runs": 10,
+        "avg_ms": 215.4396,
+        "median_ms": 213.8032,
+        "best_ms": 210.4319,
+        "worst_ms": 222.2539,
+        "stdev_ms": 4.0997,
+        "samples_ms": [
+          219.994,
+          222.2539,
+          221.8811,
+          213.2596,
+          211.4665,
+          213.544,
+          214.0623,
+          210.4319,
+          212.6114,
+          214.8912
+        ]
+      }
+    },
+    "640x480": {
+      "resolution": [
+        640,
+        480
+      ],
+      "runs": 10,
+      "status": "VERIFIED",
+      "found": 10,
+      "avg_confidence": 1.0,
+      "expected_bbox": [
+        213,
+        160,
+        96,
+        48
+      ],
+      "timing": {
+        "runs": 10,
+        "avg_ms": 30.7065,
+        "median_ms": 30.6045,
+        "best_ms": 29.9271,
+        "worst_ms": 31.7898,
+        "stdev_ms": 0.5863,
+        "samples_ms": [
+          29.9271,
+          30.1647,
+          30.2812,
+          30.1906,
+          31.7898,
+          30.7987,
+          30.5293,
+          30.6797,
+          31.4971,
+          31.2067
+        ]
+      }
+    }
+  },
+  "overhead": {
+    "status": "CALL_PATH_VERIFIED_INJECTION_NOT_VERIFIED",
+    "reason": "pointer movement effect is NOT VERIFIED in session 0; call-path timing is measured with the real engine",
+    "python_baseline": {
+      "runs": 10,
+      "avg_ms": 0.0001,
+      "median_ms": 0.0001,
+      "best_ms": 0.0,
+      "worst_ms": 0.0004,
+      "stdev_ms": 0.0001,
+      "samples_ms": [
+        0.0004,
+        0.0001,
+        0.0001,
+        0.0001,
+        0.0002,
+        0.0001,
+        0.0,
+        0.0001,
+        0.0001,
+        0.0001
+      ]
+    },
+    "direct_pyautogui_move": {
+      "runs": 10,
+      "avg_ms": 0.0114,
+      "median_ms": 0.0073,
+      "best_ms": 0.0066,
+      "worst_ms": 0.0446,
+      "stdev_ms": 0.0112,
+      "samples_ms": [
+        0.0446,
+        0.0117,
+        0.0086,
+        0.0076,
+        0.0073,
+        0.0074,
+        0.0069,
+        0.0067,
+        0.0066,
+        0.0068
+      ]
+    },
+    "windows_backend_move_dry_run": {
+      "runs": 10,
+      "avg_ms": 0.0226,
+      "median_ms": 0.0212,
+      "best_ms": 0.0198,
+      "worst_ms": 0.0316,
+      "stdev_ms": 0.0034,
+      "samples_ms": [
+        0.0316,
+        0.0251,
+        0.0236,
+        0.0215,
+        0.0208,
+        0.0209,
+        0.0215,
+        0.0204,
+        0.0198,
+        0.0204
+      ]
+    },
+    "windows_backend_move_real_path": {
+      "runs": 10,
+      "avg_ms": 0.0765,
+      "median_ms": 0.0699,
+      "best_ms": 0.0533,
+      "worst_ms": 0.1238,
+      "stdev_ms": 0.0224,
+      "samples_ms": [
+        0.1238,
+        0.0695,
+        0.0624,
+        0.1112,
+        0.085,
+        0.072,
+        0.0703,
+        0.0618,
+        0.0554,
+        0.0533
+      ]
+    },
+    "engine_overhead_over_direct_ms": 0.0651,
+    "engine_overhead_over_python_ms": 0.0763,
+    "dry_run_overhead_over_python_ms": 0.0224
+  },
+  "notes": [
+    "Screenshot and physical click delivery are NOT VERIFIED in Windows session 0 (service window station): BitBlt/ImageGrab and synthetic input are unavailable. Latencies for those call paths are still measured and reported.",
+    "locate() uses ImageLocator's default multi-scale search (0.5x-1.5x) on synthetic, real PIL images; the algorithm is not mocked."
+  ]
+}

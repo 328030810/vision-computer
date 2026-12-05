@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "task": "Example: dismiss cookie banners and popups, then stop at the dashboard",
+  "goal": "Dismiss the cookie banner, close any unexpected popup, confirm the save prompt, and stop when the dashboard appears.",
+  "screen": [1920, 1080],
+  "rules": [
+    {
+      "name": "accept cookie banner",
+      "image": "cookie_accept.png",
+      "threshold": 0.9,
+      "cooldown": 1.0,
+      "max_times": 1,
+      "after": 0.3,
+      "actions": [
+        {"name": "left_click", "at": "match"}
+      ]
+    },
+    {
+      "name": "close unexpected popup",
+      "image": "popup_close.png",
+      "threshold": 0.9,
+      "cooldown": 1.0,
+      "max_times": 5,
+      "after": 0.3,
+      "actions": [
+        {"name": "left_click", "at": "match"}
+      ]
+    },
+    {
+      "name": "confirm save prompt",
+      "image": "save_prompt.png",
+      "threshold": 0.9,
+      "cooldown": 1.0,
+      "actions": [
+        {"name": "key", "input": {"text": "Return"}},
+        {"name": "wait", "input": {"duration": 0.2}}
+      ]
+    }
+  ],
+  "idle": [
+    {"name": "loading spinner", "image": "loading_spinner.png", "threshold": 0.9}
+  ],
+  "stop_when": {
+    "image": "dashboard.png",
+    "threshold": 0.9
+  },
+  "unknown_after": 10
+}

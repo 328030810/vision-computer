@@ -1,0 +1,15 @@
+{
+  "name": "browser_plugin",
+  "version": "1.0.0",
+  "description": "Open URLs, click links by visible text, and fill forms in a desktop browser.",
+  "author": "Vision Computer examples",
+  "entrypoint": "plugin.py:BrowserPlugin",
+  "dependencies": {},
+  "min_core_version": "1.0.0",
+  "api_version": "1.0",
+  "capabilities": ["browser", "keyboard", "template_or_ocr_click"],
+  "metadata": {
+    "verification": "NOT VERIFIED",
+    "verification_reason": "No live desktop browser automation was executed in this environment; tool handlers use the injected Computer/Locator ports."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "example_plugin",
+  "version": "0.1.0",
+  "description": "Reference Vision Computer plugin: text statistics and screen-region color sampling.",
+  "author": "Vision Computer contributors",
+  "entrypoint": "plugin.py:ExamplePlugin",
+  "dependencies": {},
+  "min_core_version": "1.0.0",
+  "api_version": "1.0",
+  "capabilities": ["text_stats", "screen_sampling"],
+  "metadata": {
+    "homepage": "https://example.invalid/vision-computer-plugin",
+    "verification": "PARTIALLY VERIFIED",
+    "verification_reason": "text_stats is unit-tested; screen_region_mean_color needs an interactive desktop and was not executed in the build environment."
+  }
+}

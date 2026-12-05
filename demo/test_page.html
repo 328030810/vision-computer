@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地盯屏测试页</title>
+<style>
+  :root { --bg:#f4f1ea; --ink:#222; --line:#c9c3b5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { background:#222; color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; }
+  header h1 { font-size:17px; margin:0 8px 0 0; font-weight:600; }
+  header label { font-size:14px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  button.ctl { font:inherit; font-size:14px; padding:6px 14px; border-radius:6px; border:1px solid #888;
+               background:#444; color:#fff; cursor:pointer; }
+  button.ctl:hover { background:#555; }
+  button.ctl:disabled { opacity:.4; cursor:not-allowed; }
+  .stats { display:flex; flex-wrap:wrap; gap:8px 26px; padding:12px 20px 0; font-size:15px; }
+  .stats b { font-variant-numeric: tabular-nums; }
+  #hint { padding:6px 20px 0; font-size:13px; color:#666; min-height:22px; }
+  #arena { position:relative; margin:12px 20px 8px; height:500px; background:#fff;
+           border:2px dashed var(--line); border-radius:12px; overflow:hidden; user-select:none; }
+  #target { position:absolute; width:110px; height:110px; display:none; cursor:pointer; }
+  #doneBadge { position:absolute; right:18px; top:14px; width:170px; height:64px; display:none; }
+  #log { margin:0 20px 20px; padding:8px 12px; background:#fff; border:1px solid var(--line); border-radius:8px;
+         font-size:13px; height:110px; overflow:auto; font-variant-numeric: tabular-nums; }
+  #log div { padding:1px 0; }
+  #overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:10; }
+  #popup { background:#fff; border-radius:14px; padding:26px 30px; width:340px; text-align:center;
+           box-shadow:0 10px 40px rgba(0,0,0,.35); }
+  #popup h2 { margin:0 0 8px; font-size:20px; }
+  #popup p { margin:0 0 18px; color:#555; font-size:14px; line-height:1.5; }
+  #popupBtn { font:inherit; font-size:16px; padding:10px 28px; border:0; border-radius:8px; background:#2b6cff; color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>本地盯屏测试页</h1>
+  <label><input type="checkbox" id="pickMode"> 截模板模式(目标和完成标志静止显示)</label>
+  <label><input type="checkbox" id="popupMode"> 测试意外弹窗(第 3 个目标之前弹出)</label>
+  <button class="ctl" id="startBtn">开始测试</button>
+  <button class="ctl" id="resetBtn">重置</button>
+</header>
+
+<div class="stats">
+  <span>已点中 <b id="sHits">0</b> / 5</span>
+  <span>误点 <b id="sMiss">0</b></span>
+  <span>最近反应 <b id="sLast">-</b> ms</span>
+  <span>平均反应 <b id="sAvg">-</b> ms</span>
+</div>
+<div id="hint">先勾选「截模板模式」,用 vision_match.py pick 截下橙色圆形目标、绿色完成标志(和中间的灰色准星);再取消勾选,点「开始测试」。</div>
+
+<div id="arena">
+  <!-- 目标:橙色圆形按钮(用 SVG 图形画,不依赖字体,不同电脑上外观一致) -->
+  <svg id="target" viewBox="0 0 110 110" aria-label="target">
+    <circle cx="55" cy="55" r="52" fill="#ff6a00"/>
+    <circle cx="55" cy="55" r="40" fill="none" stroke="#fff" stroke-width="6"/>
+    <polygon points="44,36 44,74 78,55" fill="#12306b"/>
+    <circle cx="22" cy="22" r="6" fill="#fff"/>
+    <rect x="80" y="84" width="14" height="8" rx="2" fill="#12306b"/>
+  </svg>
+  <!-- 待机标志:竞技场正中的灰色准星。正常等待目标出现时它一直在;弹窗出现会盖住它 -->
+  <svg id="idleMark" viewBox="0 0 90 90" width="90" height="90"
+       style="position:absolute;left:50%;top:50%;margin:-45px 0 0 -45px;pointer-events:none" aria-label="idle">
+    <circle cx="45" cy="45" r="40" fill="none" stroke="#b9b2a2" stroke-width="3"/>
+    <line x1="45" y1="8" x2="45" y2="82" stroke="#b9b2a2" stroke-width="3"/>
+    <line x1="8" y1="45" x2="82" y2="45" stroke="#b9b2a2" stroke-width="3"/>
+    <polygon points="45,30 60,45 45,60 30,45" fill="#8a8272"/>
+    <circle cx="70" cy="20" r="5" fill="#8a8272"/>
+  </svg>
+  <!-- 完成标志:绿色圆角矩形 + 对勾 + 三个圆点 -->
+  <svg id="doneBadge" viewBox="0 0 170 64" aria-label="done">
+    <rect x="1" y="1" width="168" height="62" rx="14" fill="#1f9d55"/>
+    <polyline points="22,34 36,48 62,18" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="32" r="8" fill="#fff"/>
+    <circle cx="122" cy="32" r="8" fill="#ffd54a"/>
+    <circle cx="148" cy="32" r="8" fill="#12306b"/>
+  </svg>
+</div>
+<div id="log"></div>
+
+<div id="overlay">
+  <div id="popup" role="dialog">
+    <h2>意外弹窗</h2>
+    <p>这是一个本地规则不认识的弹窗。<br>请关闭它(点按钮或按 Esc),任务才能继续。</p>
+    <button id="popupBtn">我知道了</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOTAL = 5;
+  const $ = (id) => document.getElementById(id);
+  const arena = $('arena'), target = $('target'), badge = $('doneBadge');
+  let running = false, hits = 0, misses = 0, times = [], spawnedAt = 0, timer = null, popupShown = false, popupOpen = false;
+
+  const log = (msg) => {
+    const d = document.createElement('div');
+    d.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+    $('log').prepend(d);
+  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function render() {
+    $('sHits').textContent = hits;
+    $('sMiss').textContent = misses;
+    $('sLast').textContent = times.length ? Math.round(times[times.length - 1]) : '-';
+    $('sAvg').textContent = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : '-';
+  }
+
+  function placeTarget(x, y) {
+    target.style.left = x + 'px';
+    target.style.top = y + 'px';
+    target.style.display = 'block';
+  }
+
+  function spawn() {
+    const w = arena.clientWidth - 130, h = arena.clientHeight - 130;
+    placeTarget(10 + Math.random() * w, 10 + Math.random() * h);
+    spawnedAt = performance.now();
+  }
+
+  function scheduleSpawn() {
+    clearTimeout(timer);
+    if ($('popupMode').checked && !popupShown && hits === 2) {  // 第 3 个目标出现前,弹一个意外弹窗
+      popupShown = true;
+      popupOpen = true;
+      $('overlay').style.display = 'flex';
+      log('弹出意外弹窗,等待被关闭…');
+      return;  // 弹窗关闭后才继续
+    }
+    timer = setTimeout(spawn, rand(800, 2500));
+  }
+
+  function closePopup() {
+    if (!popupOpen) return;
+    popupOpen = false;
+    $('overlay').style.display = 'none';
+    log('弹窗已关闭');
+    if (running) scheduleSpawn();
+  }
+
+  function finish() {
+    running = false;
+    target.style.display = 'none';
+    badge.style.display = 'block';
+    $('startBtn').disabled = false;
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    log('完成!平均反应时间 ' + avg + ' ms,误点 ' + misses + ' 次');
+  }
+
+  function reset() {
+    clearTimeout(timer);
+    running = false; hits = 0; misses = 0; times = []; popupShown = false; popupOpen = false;
+    $('overlay').style.display = 'none';
+    target.style.display = 'none';
+    badge.style.display = 'none';
+    $('startBtn').disabled = $('pickMode').checked;
+    applyPickMode();
+    render();
+  }
+
+  function applyPickMode() {
+    if ($('pickMode').checked) {
+      clearTimeout(timer); running = false;
+      placeTarget(arena.clientWidth * 0.2, arena.clientHeight / 2 - 55);  // 靠左放,避开正中的待机标志
+      badge.style.display = 'block';
+      $('startBtn').disabled = true;
+    } else if (!running && hits < TOTAL) {
+      target.style.display = 'none';
+      badge.style.display = 'none';
+      $('startBtn').disabled = false;
+    }
+  }
+
+  function start() {
+    if ($('pickMode').checked) return;
+    reset();
+    running = true;
+    $('startBtn').disabled = true;
+    log('开始:目标会随机出现,请让本地程序来点(或手动点)');
+    scheduleSpawn();
+  }
+
+  target.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    if (!running || popupOpen) return;
+    const t = performance.now() - spawnedAt;
+    times.push(t); hits++;
+    target.style.display = 'none';
+    log('点中第 ' + hits + ' 个,反应时间 ' + Math.round(t) + ' ms');
+    render();
+    if (hits >= TOTAL) finish(); else scheduleSpawn();
+  });
+
+  arena.addEventListener('mousedown', () => {
+    if (running && !popupOpen) { misses++; render(); log('误点(没点到目标)'); }
+  });
+
+  $('popupBtn').addEventListener('click', closePopup);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopup(); });
+  $('startBtn').addEventListener('click', start);
+  $('resetBtn').addEventListener('click', reset);
+  $('pickMode').addEventListener('change', reset);
+  $('popupMode').addEventListener('change', () => { popupShown = false; });
+
+  // 允许用网址参数预设:?mode=pick 直接进入截模板模式;?popup=1 开启意外弹窗
+  const q = new URLSearchParams(location.search);
+  if (q.get('mode') === 'pick') $('pickMode').checked = true;
+  if (q.get('popup') === '1') $('popupMode').checked = true;
+  reset();
+
+  // 仅供自动化测试读取
+  window.__demo = { state: () => ({ running, hits, misses, times, popupOpen, done: badge.style.display === 'block' }) };
+})();
+</script>
+</body>
+</html>

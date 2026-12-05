@@ -1,0 +1,22 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+include RELEASE_CHECKLIST.md
+include requirements.txt
+include requirements-agent.txt
+include *.md
+
+recursive-include docs *.md
+recursive-include examples *.py *.json *.md
+recursive-include demo *.html *.json *.md
+recursive-include plugins/examples *.py *.json *.md
+include locator/_windows_ocr.ps1
+
+recursive-include tests *.py *.json *.png
+
+global-exclude __pycache__
+global-exclude *.py[cod]
+global-exclude .DS_Store
+prune .pkgtest-venv
+prune dist
+prune build

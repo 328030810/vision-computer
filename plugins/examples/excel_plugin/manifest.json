@@ -1,0 +1,16 @@
+{
+  "name": "excel_plugin",
+  "version": "1.0.0",
+  "description": "Open an Excel workbook and read cell values (openpyxl, with optional Excel COM integration).",
+  "author": "Vision Computer examples",
+  "entrypoint": "plugin.py:ExcelPlugin",
+  "dependencies": {},
+  "min_core_version": "1.0.0",
+  "api_version": "1.0",
+  "capabilities": ["excel", "openpyxl", "com"],
+  "metadata": {
+    "verification": "PARTIALLY VERIFIED",
+    "verification_reason": "read_cell is exercised against a real .xlsx file through openpyxl in unit tests; open_workbook/Excel UI automation is NOT VERIFIED (no live Excel UI test).",
+    "optional_dependencies": ["openpyxl", "pywin32"]
+  }
+}

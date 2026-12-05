@@ -1,0 +1,113 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vision-computer"
+dynamic = ["version"]
+description = "Pixel-level desktop automation framework: computer engine, locators, macros, reactive rules, plugins, and 18 model-independent MCP/HTTP tools."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Vision Computer contributors" },
+]
+keywords = [
+    "desktop-automation",
+    "computer-use",
+    "screen-capture",
+    "template-matching",
+    "gui-automation",
+    "mcp",
+    "rpa",
+    "pyautogui",
+    "opencv",
+    "claude",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Desktop Environment",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "mss>=6.1",
+    "pyautogui>=0.9.54",
+    "pyperclip>=1.8",
+    "Pillow>=9.0",
+    "numpy>=1.21",
+    "Flask>=2.0",
+]
+
+[project.optional-dependencies]
+opencv = ["opencv-python-headless>=4.8"]
+anthropic = ["anthropic>=0.40"]
+openai = ["openai>=1.0"]
+gemini = ["google-genai>=1.0"]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+    "flake8>=6.0",
+    "build>=1.0",
+    "twine>=4.0",
+]
+all = [
+    "opencv-python-headless>=4.8",
+    "anthropic>=0.40",
+    "openai>=1.0",
+    "google-genai>=1.0",
+]
+
+[project.scripts]
+vision-computer = "vision_computer_cli:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = [
+    "automation",
+    "computer",
+    "core",
+    "interfaces",
+    "locator",
+    "plugins",
+    "runtime",
+]
+py-modules = [
+    "compat",
+    "computer_client",
+    "computer_core",
+    "computer_server",
+    "computer_tools",
+    "computer_windows",
+    "local_engine",
+    "macro_runner",
+    "rule_runner",
+    "vision_agent",
+    "vision_computer_cli",
+    "vision_match",
+]
+
+[tool.setuptools.package-data]
+locator = ["_windows_ocr.ps1"]
+
+[tool.setuptools.dynamic]
+version = { attr = "core.version.__version__" }
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

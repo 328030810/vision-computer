@@ -496,7 +496,7 @@ working directory.
    permission model. Install only trusted code.
 2. **Tool names are global.** Two enabled plugins cannot register the same
    tool name (`PluginError`); prefix your tools (`myplugin_action`).
-3. **Plugin tools are not automatically exposed by the 18-tool MCP/REST
+3. **Plugin tools are not automatically exposed by the 21-tool MCP/REST
    server.** The frozen tool contract is intentional; wiring plugin tools into
    a server surface is application work.
 4. **Uninstall deletes files only under `plugins_dir`.**

@@ -69,7 +69,7 @@ def _configure_streams() -> None:
 
 
 def _version() -> str:
-    from core.version import __version__
+    from vision_computer.core.version import __version__
 
     return __version__
 
@@ -225,7 +225,7 @@ def _doctor() -> int:
             "purpose": purpose,
         }
     try:
-        from computer.window import get_backend
+        from vision_computer.computer.window import get_backend
 
         backend, reason = get_backend()
         info["window_backend"] = {

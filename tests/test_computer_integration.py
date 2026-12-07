@@ -52,10 +52,10 @@ if str(ROOT) not in sys.path:
 import pyautogui  # noqa: E402
 import pyperclip  # noqa: E402
 
-from computer import get_computer  # noqa: E402
-from computer import desktop as desktop_module  # noqa: E402
-from computer.desktop import new_mss_session  # noqa: E402
-from core.errors import ComputerError  # noqa: E402
+from vision_computer.computer import get_computer  # noqa: E402
+from vision_computer.computer import desktop as desktop_module  # noqa: E402
+from vision_computer.computer.desktop import new_mss_session  # noqa: E402
+from vision_computer.core.errors import ComputerError  # noqa: E402
 
 
 class RealEnvironmentProbeTests(unittest.TestCase):
@@ -126,10 +126,10 @@ class ScreenshotIntegrationTests(unittest.TestCase):
         try:
             self.computer.get_screenshot()
         except ComputerError as exc:
-            self.assertTrue(exc.details.get("errors"), exc.details)
-            joined = " | ".join(str(e) for e in exc.details["errors"])
-            self.assertIn("mss", joined)
-            print(f"\n[NOT VERIFIED -> structured failure PASS] {exc}")
+            details = exc.details or {}
+            self.assertEqual(details.get("backend"), "rust")
+            self.assertIn("Rust screenshot", str(exc))
+            print(f"\n[NOT VERIFIED -> structured Rust failure PASS] {exc}")
             return
         self.skipTest("capture succeeded; structured failure path not exercised")
 

@@ -29,12 +29,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from computer.base import BaseComputer, CancellationToken, CoordinateMapper  # noqa: E402
-from computer.linux import LinuxComputer  # noqa: E402
-from computer.macos import MacOSComputer  # noqa: E402
-from computer.windows import WindowsComputer  # noqa: E402
-from core.errors import CoordinateError  # noqa: E402
-from core.models import (  # noqa: E402
+from vision_computer.computer.base import BaseComputer, CancellationToken, CoordinateMapper  # noqa: E402
+from vision_computer.computer.linux import LinuxComputer  # noqa: E402
+from vision_computer.computer.macos import MacOSComputer  # noqa: E402
+from vision_computer.computer.windows import WindowsComputer  # noqa: E402
+from vision_computer.core.errors import CoordinateError  # noqa: E402
+from vision_computer.core.models import (  # noqa: E402
     Action,
     ActionResult,
     BBox,

@@ -40,7 +40,7 @@ import pyautogui
 import pyperclip
 from PIL import Image
 
-from computer.windows import (
+from vision_computer.computer.windows import (
     WindowsComputer,
     enable_windows_dpi_awareness,
     enumerate_display_monitors,
@@ -49,7 +49,7 @@ from computer.windows import (
     physical_to_logical,
     query_process_dpi_awareness,
 )
-from core.errors import ComputerError
+from vision_computer.core.errors import ComputerError
 
 
 def interactive_desktop_available() -> bool:
@@ -146,13 +146,19 @@ class WindowsMonitorTests(unittest.TestCase):
             self.assertIn("device", monitor)
         print(f"\n[REAL] EnumDisplayMonitors -> {monitors}")
 
-    def test_backend_monitor_list_matches_mss(self):
+    def test_backend_monitor_list_matches_capture_engine(self):
         computer = WindowsComputer(dry_run=True, window_backend_factory=None)
         monitors = computer.list_monitors()
         self.assertGreaterEqual(len(monitors), 1)
         for index, monitor in enumerate(monitors):
             self.assertEqual(monitor["index"], index)
-            self.assertIsNotNone(monitor.get("mss_index"))
+        if any(monitor.get("capture_index") is None for monitor in monitors):
+            self.skipTest(
+                "Rust capture engine unavailable in this session; the native "
+                "monitor list is still valid but cannot be matched to it")
+        for monitor in monitors:
+            self.assertEqual(monitor["capture_index"], monitor["mss_index"])
+            self.assertIsNotNone(monitor.get("capture_index"))
             self.assertEqual(monitor["input_width"], monitor["width"])
             self.assertEqual(monitor["input_height"], monitor["height"])
         primary = [m for m in monitors if m["is_primary"]]
@@ -186,38 +192,33 @@ class WindowsMonitorTests(unittest.TestCase):
 class WindowsCaptureProbeTests(unittest.TestCase):
     """Real capture calls; NOT VERIFIED when the session-0 OS rejects them."""
 
-    def test_mss_capture_or_not_verified(self):
+    def test_rust_capture_or_not_verified(self):
         computer = WindowsComputer(dry_run=False, window_backend_factory=None)
         try:
             shot = computer.get_screenshot()
         except ComputerError as exc:
             details = exc.details or {}
-            self.assertIn("errors", details)
-            self.assertTrue(any("mss" in item for item in details["errors"]))
-            self.assertTrue(any("ImageGrab" in item for item in details["errors"]))
+            self.assertEqual(details.get("backend"), "rust")
+            self.assertIn("Rust screenshot", str(exc))
             self.skipTest(
-                "NOT VERIFIED: real mss + ImageGrab capture rejected by this "
-                f"desktop session: {exc}"
+                "NOT VERIFIED: the Rust engine rejected this desktop session: "
+                f"{exc}"
             )
         self.assertGreater(shot.width, 0)
         self.assertGreater(shot.height, 0)
         self.assertIsNotNone(computer.coordinate_mapper)
-        self.assertIn(shot.metadata["capture_backend"], ("mss", "PIL.ImageGrab"))
+        self.assertIn(shot.metadata["capture_backend"],
+                      ("rust-wgc", "rust-dxgi", "rust-gdi", "rust-vc-screenshot"))
         print(f"\n[REAL] screenshot {shot.width}x{shot.height} "
               f"backend={shot.metadata['capture_backend']}")
 
-    def test_imagegrab_fallback_path_or_not_verified(self):
+    def test_python_capture_backends_are_disabled(self):
         computer = WindowsComputer(dry_run=False, window_backend_factory=None)
-        try:
-            image, info = computer._capture_with_imagegrab(None)
-        except Exception as exc:  # noqa: BLE001 - environment dependent
-            self.skipTest(
-                "NOT VERIFIED: PIL.ImageGrab fallback rejected by this desktop "
-                f"session: {type(exc).__name__}: {exc}"
-            )
-        self.assertIsInstance(image, Image.Image)
-        self.assertEqual(info["capture_backend"], "PIL.ImageGrab")
-        print(f"\n[REAL] ImageGrab fallback {image.size}")
+        for name in ("_capture_with_imagegrab", "_capture_with_dxcam",
+                     "_capture_with_dxgi"):
+            with self.subTest(backend=name):
+                with self.assertRaises(NotImplementedError):
+                    getattr(computer, name)(None)
 
 
 class WindowsRealInputProbeTests(unittest.TestCase):

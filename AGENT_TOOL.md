@@ -7,12 +7,13 @@
 | **MCP over stdio** | Claude Desktop、Cursor、Cline、各家的 MCP 客户端 / Agents SDK | `python computer_server.py` |
 | **HTTP**(同一个端口:MCP + REST + OpenAPI) | 自己写循环的程序、OpenAI / Gemini / 其它模型、各种 agent 平台 | `python computer_server.py --http 8765` |
 
-模型只需要会"看图 + 调函数"。它得到 16 个工具(Windows 等支持窗口功能的系统上再多 2 个,共 18 个):
+模型只需要会"看图 + 调函数"。它得到 19 个工具(Windows 等支持窗口功能的系统上再多 2 个,共 21 个):
 
 - **看**:`screenshot`、`zoom`、`cursor_position`
-- **动**:`click`(左/右/中、单/双/三击、可按住修饰键)、`drag`、`move`、`scroll`、`type_text`(中文走剪贴板)、`press_key`、`wait`
+- **动**:`click`(左/右/中、单/双/三击、可按住修饰键)、`drag`、`path`(多点拖拽路径)、`move`、`scroll`、`type_text`(中文走剪贴板)、`press_key`、`wait`
 - **窗口**(有窗口后端时):`list_windows`、`focus_window`,以及 `screenshot` 的 `window` 参数,见下面「只操作某个软件」
-- **快(本地盯屏,不用每步问模型)**:`save_template`(从刚才的截图里框一块存成模板)、`list_templates`、`find_image`、`wait_for_image`(等出现/等消失)、`click_image`、`run_rules`(模板出现就立刻做动作,直到结束画面)
+- **快(本地盯屏,不用每步问模型)**:`save_template`(从刚才的截图里框一块存成模板)、`list_templates`、`find_image`、`wait_for_image`(等出现/等消失)、`click_image`、`click_text`(OCR 找到文字直接点)、`run_rules`(模板出现就立刻做动作,直到结束画面)
+- **命令行**:`run_command`(用平台 shell 同步执行命令,返回 stdout、stderr 和退出码)
 
 `run_rules` 就是前面"规则模式"的通用版:模型只需要说一次"出现 A 就点、出现 B 按 Esc、看到 C 结束",之后本地每秒盯 10 次;
 遇到**不认识的画面**(`unknown_after` 秒内什么都没匹配、也不是待机画面)就**停下并把截图交还给模型**,由它处理后再继续。

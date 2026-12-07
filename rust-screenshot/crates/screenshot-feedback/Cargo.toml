@@ -1,0 +1,9 @@
+[package]
+name = "screenshot-feedback"
+version.workspace = true
+edition.workspace = true
+description = "Persistent capture sessions, bounded frame mailbox, and performance tracking"
+publish = false
+
+[dependencies]
+screenshot-core = { path = "../screenshot-core" }

@@ -25,8 +25,8 @@ from datetime import datetime, timezone
 
 from PIL import Image
 
-from locator import ImageLocator, ModelVisionLocator, OCRLocator
-from locator.image_locator import backend_name
+from vision_computer.locator import ImageLocator, ModelVisionLocator, OCRLocator
+from vision_computer.locator.image_locator import backend_name
 from tests.fixtures.generate_fixtures import FIXTURES_DIR, ensure_fixtures
 
 RESULTS_PATH = FIXTURES_DIR / "benchmark_results.json"

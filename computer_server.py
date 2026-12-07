@@ -554,7 +554,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--coords", choices=["pixel", "norm1000"], default="pixel", help="坐标系:截图像素(默认)或 0~1000 归一化(Gemini 习惯)")
     ap.add_argument("--read-only", action="store_true", help="只提供看屏幕/找图的工具,不提供任何会动鼠标键盘的工具")
     ap.add_argument("--tools", help="只开放这些工具(逗号分隔),如 screenshot,click,type_text,press_key")
-    ap.add_argument("--templates", default="templates", help="模板图片目录(默认 ./templates)")
+    ap.add_argument("--templates", default=None,
+                    help="模板图片目录(默认:本次运行的临时目录,VC 退出时自动删除)")
     ap.add_argument("--max-edge", type=int, default=1280, help="截图最长边像素(默认 1280;OpenAI 可用 1024 省 token)")
     ap.add_argument("--delay", type=float, default=0.4, help="每个动作之后等多久让界面反应(秒,默认 0.4)")
     ap.add_argument("--rate", type=int, default=300, help="每分钟最多多少次动作(默认 300)")
@@ -658,11 +659,15 @@ def main(argv=None) -> None:
         finally:
             tools.cancel()
             srv.server_close()
+            tools.close()
         return
 
     if sys.stdin.isatty():
         print("这是 MCP stdio 服务,通常由 MCP 客户端启动(把本命令填进客户端配置)。想直接试用请看 --help(--call / --list-tools / --http)。", file=sys.stderr)
-    serve_stdio(tools)
+    try:
+        serve_stdio(tools)
+    finally:
+        tools.close()
 
 
 if __name__ == "__main__":

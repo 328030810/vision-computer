@@ -1,0 +1,18 @@
+[package]
+name = "screenshot-benchmark"
+version.workspace = true
+edition.workspace = true
+description = "Capture latency and throughput benchmark harness"
+publish = false
+
+[dependencies]
+screenshot-core = { path = "../screenshot-core" }
+screenshot-feedback = { path = "../screenshot-feedback" }
+screenshot-windows = { path = "../screenshot-windows" }
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dxgi",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }

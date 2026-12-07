@@ -15,22 +15,29 @@ computer_tools.py —— 给任意 agent / 任意模型用的"纯视觉电脑控
 """
 from __future__ import annotations
 
+import atexit
 import copy
 import importlib
 import json
+import locale
+import os
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 from collections import deque
 from pathlib import Path
 
-from computer.window import WindowError, WindowManager, get_backend
-from core.errors import LocatorError, ToolError
-from core.models import Screenshot, ToolResult, ToolSpec
+from vision_computer.computer.window import WindowError, WindowManager, get_backend
+from vision_computer.core.errors import LocatorError, ToolError
+from vision_computer.core.models import Screenshot, ToolResult, ToolSpec
 from local_engine import RuleError, Rule, run_rule_loop
-from runtime import register_builtin_adapters
-from runtime.computer_registry import computer_registry
-from runtime.locator_registry import locator_registry
+from vision_computer.runtime import register_builtin_adapters
+from vision_computer.runtime.computer_registry import computer_registry
+from vision_computer.runtime.locator_registry import locator_registry
 
 # Phase 1 composition: register the built-in Computer/Locator backends lazily.
 # The tool layer then selects them through the registries instead of importing
@@ -49,17 +56,60 @@ def __getattr__(name):
     if name in ("Screen", "Executor"):
         return getattr(importlib.import_module("computer_core"), name)
     if name == "pyautogui":
-        return importlib.import_module("computer.desktop").pyautogui
+        return importlib.import_module("vision_computer.computer.desktop").pyautogui
     if name == "vm":
         return importlib.import_module("vision_match")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 NAME_RE = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 # 窗口跟踪:这些工具不需要先确认目标窗口 / 这些工具用的是上一张截图里的坐标,窗口若被改了大小必须重新截图
-NO_TRACK = {"list_windows", "focus_window", "screenshot", "wait", "list_templates", "cursor_position"}
-STRICT_COORD = {"click", "drag", "move", "scroll", "zoom", "save_template"}
+NO_TRACK = {"list_windows", "focus_window", "screenshot", "wait", "list_templates", "cursor_position", "run_command"}
+STRICT_COORD = {"click", "drag", "move", "path", "scroll", "zoom", "save_template"}
 CLICK_NAMES = {"click": "left_click", "double_click": "double_click", "triple_click": "triple_click",
                "right_click": "right_click", "middle_click": "middle_click"}
+# Tools that change screen state: after they succeed, VC asks the Rust engine
+# for a NEW frame captured after the action and attaches it to the existing
+# tool result (same tool names/schemas - the Agent interface is unchanged).
+POST_ACTION_TOOLS = frozenset({
+    "click", "drag", "scroll", "type_text", "press_key",
+    "click_image", "click_text", "focus_window", "run_rules", "run_command",
+})
+
+# run_command: per-stream character cap so one command cannot flood the model context.
+RUN_COMMAND_OUTPUT_LIMIT = 8000
+
+# PowerShell writes its own output with [Console]::OutputEncoding when stdout is
+# redirected; without this the default OEM code page turns non-ASCII into "?".
+PS_UTF8_PRELUDE = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+
+
+def _shell_argv(command: str, platform_name: str | None = None) -> list[str]:
+    """Build the platform shell command line used by ``run_command``.
+
+    Windows prefers PowerShell 7 (``pwsh``) and falls back to Windows
+    PowerShell 5.1 (``powershell``); macOS/Linux use ``/bin/bash -lc``;
+    Android uses ``sh -c``.  stdin is closed by the caller, so every shell runs
+    non-interactively.
+    """
+    plat = (platform_name or sys.platform).lower()
+    if plat.startswith("win"):
+        exe = shutil.which("pwsh") or shutil.which("powershell")
+        if exe is None:
+            raise ToolError("No PowerShell shell found (pwsh or powershell).")
+        return [exe, "-NoProfile", "-NonInteractive", "-Command", PS_UTF8_PRELUDE + command]
+    if plat.startswith("android"):
+        return ["sh", "-c", command]
+    return ["/bin/bash", "-lc", command]
+
+
+def _decode_output(data: bytes) -> str:
+    """Decode captured output as UTF-8, falling back to the host ANSI code page."""
+    if not data:
+        return ""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode(locale.getpreferredencoding(False), errors="replace")
 
 
 # ----------------------------------------------------------------------------
@@ -133,11 +183,28 @@ def validate(schema: dict, value, path: str = "arguments"):
 
 
 # ----------------------------------------------------------------------------
+# 模板 = 本次运行的临时数据
+# ----------------------------------------------------------------------------
+
+def _new_session_template_dir() -> Path:
+    """Create the directory that holds templates saved during this VC run."""
+    return Path(tempfile.mkdtemp(prefix="vc_templates_"))
+
+
+def _discard_session_template_dir(path: Path) -> None:
+    """Best-effort removal of a session directory. Never raises."""
+    try:
+        shutil.rmtree(path, ignore_errors=True)
+    except Exception:  # noqa: BLE001 - interpreter teardown is best effort
+        pass
+
+
+# ----------------------------------------------------------------------------
 # 工具集
 # ----------------------------------------------------------------------------
 
 class ComputerTools:
-    def __init__(self, screen=None, *, coord_mode: str = "pixel", template_dir: str | Path = "templates",
+    def __init__(self, screen=None, *, coord_mode: str = "pixel", template_dir: str | Path | None = None,
                  max_edge: int = 1280, read_only: bool = False, allowed: set[str] | None = None,
                  delay: float = 0.4, dry_run: bool = False, max_actions_per_min: int = 300,
                  audit=None, log_text: bool = False, window_manager="auto", lock_window: str | None = None,
@@ -158,18 +225,29 @@ class ComputerTools:
             self.ex = computer_registry.create_executor(self.screen, delay=delay, dry_run=dry_run)
             self.ex_fast = computer_registry.create_executor(self.screen, delay=0.0, dry_run=dry_run)
         self.ex_fast.move_duration, self.ex_fast.drag_duration, self.ex_fast.type_interval = 0.05, 0.15, 0.0
-        self.template_dir = Path(template_dir)
+        # Templates are session-only.  Without an explicit directory each
+        # instance gets a fresh temp dir owned by this object; close() (also
+        # registered with atexit) deletes it when VC exits.  An explicitly
+        # supplied template_dir is never deleted by us.
+        self._lock = threading.RLock()
+        self._closed = False
+        self._session_template_dir = _new_session_template_dir() if template_dir is None else None
+        self.template_dir = self._session_template_dir or Path(template_dir)
+        if self._session_template_dir is not None:
+            atexit.register(self.close)
         # Locators are independent from Computers: template matching is just the
         # default registered implementation.
         self.locator = locator if locator is not None else locator_registry.create(
             "auto", template_dir=self.template_dir)
+        # OCR is an independent locator backend; click_text uses it directly so
+        # the recognition result never has to travel back to the agent.
+        self.ocr_locator = locator_registry.create("ocr")
         self.read_only = read_only
         self.allowed = set(allowed) if allowed else None
         self.max_actions_per_min = max_actions_per_min
         self.audit = audit
         self.log_text = log_text
         self.halted = False  # 触发过紧急停止(鼠标在左上角)后,拒绝一切动作,直到 resume()
-        self._lock = threading.RLock()
         self._cancel = threading.Event()
         self._recent: deque = deque()
         self._seen = None  # 最近一次 screenshot 工具给模型看的那一帧(save_template 从这里裁)
@@ -191,6 +269,26 @@ class ComputerTools:
             raise ValueError(f"--tools 里有不存在的工具: {sorted(unknown)}")
 
     # ---- 对外 ----
+    def close(self) -> None:
+        """Delete this run's template directory. Idempotent and never raises.
+
+        Only a directory created by this instance (the default session dir)
+        is removed; an explicitly supplied ``template_dir`` is left alone.
+        Also called from ``atexit`` so a normal process exit cleans up.
+        """
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            session_dir, self._session_template_dir = self._session_template_dir, None
+            if session_dir is not None:
+                try:
+                    atexit.unregister(self.close)
+                except Exception:  # noqa: BLE001 - teardown is best effort
+                    pass
+        if session_dir is not None:
+            _discard_session_template_dir(session_dir)
+
     def specs(self) -> list[ToolSpec]:
         """当前可用的工具(受只读模式/白名单限制),顺序固定。"""
         out = []
@@ -225,6 +323,9 @@ class ComputerTools:
                 if name not in NO_TRACK:
                     self._track(strict=name in STRICT_COORD)
                 res = getattr(self, f"t_{name}")(**args)
+                if (name in POST_ACTION_TOOLS and not res.is_error
+                        and not getattr(self.ex, "dry_run", False)):
+                    self._attach_post_action_frame(name, res)
             except WindowError as e:
                 res = ToolResult(f"窗口错误: {e}", is_error=True)
             except ToolError as e:
@@ -383,6 +484,73 @@ class ComputerTools:
         b64, mime = self.screen.encode_b64(img)
         return ToolResult(text, [(b64, mime)])
 
+    def _attach_post_action_frame(self, name: str, res: ToolResult) -> None:
+        """Attach the Rust post-action frame to an action tool result.
+
+        VC executes the action first (unchanged PyAutoGUI executor), then asks
+        the Rust screenshot component for a frame captured *after* the action
+        completion barrier (``notify_action_completed`` -> ``wait_action_frame``
+        with a unique ``action_id``).  The verified frame is adopted as the new
+        coordinate basis and returned in the same ``ToolResult`` format the
+        Agent already receives - no new tool, no new protocol.
+
+        A screenshot failure never turns a successful action into a fake
+        success: the result keeps the action outcome and gains an explicit
+        ``Post-action screenshot unavailable: ...`` note.
+        """
+        if not sys.platform.startswith("win"):
+            return
+        if getattr(self, "_computer", None) is None:
+            return  # a caller-supplied screen is not backed by the Rust engine
+        screen = getattr(self, "screen", None)
+        adopt = getattr(screen, "adopt_captured_image", None)
+        if adopt is None:
+            return
+        if name == "run_rules" and res.images:
+            return  # run_rules already returned the screen it stopped on
+
+        try:
+            from vision_computer.computer.vc_screenshot_capture import get_backend
+
+            result = get_backend().capture_after_action()
+        except Exception as exc:  # noqa: BLE001 - reported, never fabricated
+            note = (
+                f"\nPost-action screenshot unavailable: {type(exc).__name__}: {exc}. "
+                "The action itself completed; take a fresh screenshot before "
+                "relying on the screen.")
+            res.text = (res.text + note) if res.text else note.lstrip("\n")
+            data = res.data if isinstance(res.data, dict) else {}
+            data["screenshot_error"] = f"{type(exc).__name__}: {exc}"
+            res.data = data
+            return
+
+        try:
+            img = adopt(result.image)
+            b64, mime = screen.encode_b64(img)
+        except Exception as exc:  # noqa: BLE001 - decoding/encoding is local
+            note = (
+                f"\nPost-action screenshot could not be decoded: "
+                f"{type(exc).__name__}: {exc}. The action itself completed.")
+            res.text = (res.text + note) if res.text else note.lstrip("\n")
+            data = res.data if isinstance(res.data, dict) else {}
+            data["screenshot_error"] = f"{type(exc).__name__}: {exc}"
+            res.data = data
+            return
+
+        res.images.append((b64, mime))
+        self._seen = img  # save_template may refer to this post-action image
+        info = result.correlation()
+        info["tool"] = name  # the VC/Agent action this frame follows
+        info["size"] = [int(img.width), int(img.height)]
+        info["screenshot_version"] = int(getattr(screen, "version", 0))
+        res.text = ((res.text + "\n") if res.text else "") + (
+            f"Post-action screenshot attached ({img.width}x{img.height}px, "
+            f"action_id={result.action_id}, frame_id={result.frame_id}, "
+            "captured after the action). Use its coordinates for the next action.")
+        data = res.data if isinstance(res.data, dict) else {}
+        data["screenshot"] = info
+        res.data = data
+
     # ------------------------------------------------------------------------
     # 工具定义
     # ------------------------------------------------------------------------
@@ -441,6 +609,14 @@ class ComputerTools:
             S("drag", "Press the left mouse button at the start point, drag to the end point and release. " + cd,
               {"x1": num("Start x."), "y1": num("Start y."), "x2": num("End x."), "y2": num("End y."), "hold_keys": hold},
               ["x1", "y1", "x2", "y2"]),
+            S("path", "Press the left mouse button at the first point, move through every point in order with even "
+              "timing, and release at the last point. Use it to draw shapes or drag along a multi-point path. " + cd,
+              {"points": {"type": "array", "minItems": 2, "maxItems": 1000, "description": "Points to visit, in order.",
+                          "items": {"type": "object", "additionalProperties": False, "required": ["x", "y"],
+                                    "properties": {"x": num(X), "y": num(Y)}}},
+               "duration_ms": {"type": "integer", "minimum": 0, "maximum": 60000,
+                               "description": "Total duration in milliseconds, spread evenly over the segments. Default: 100 ms per segment."}},
+              ["points"]),
             S("move", "Move the mouse pointer to a point without clicking (e.g. to trigger a hover tooltip). " + cd,
               {"x": num(X), "y": num(Y)}, ["x", "y"]),
             S("scroll", "Scroll the mouse wheel, optionally at a given point. " + cd,
@@ -475,6 +651,16 @@ class ComputerTools:
                "offset_x": {"type": "number", "default": 0, "description": "Click this many template-pixels right of the template centre."},
                "offset_y": {"type": "number", "default": 0, "description": "Click this many template-pixels below the template centre."},
                "threshold": thr, **reg}, ["template"]),
+            S("click_text", "Find text on screen with OCR and click it in one call, so the OCR result never has to round-trip "
+              "through the agent. Give the button/label text (e.g. 'Sign in'); it is recognized on a fresh screenshot and the "
+              "best match is clicked. If the text is not found or scores below the threshold, nothing is clicked and the call "
+              "fails. Returns the matched text, bbox and confidence plus the post-action screenshot. " + cd,
+              {"text": {"type": "string", "maxLength": 300, "description": "The button/label text to find on screen."},
+               "region": {"type": "array", "minItems": 4, "maxItems": 4,
+                          "description": "Optional search region [x0, y0, x1, y1]: OCR only looks inside it. "
+                                         "The match and click still use full-screenshot coordinates.",
+                          "items": num("Region edge.")},
+               "threshold": thr}, ["text"]),
             S("run_rules",
               "Hand a repetitive or fast reactive job to the local machine: it watches the screen about 10 times a second and, whenever a saved "
               "template appears, runs that rule's action immediately, with no model round trip. Returns when the 'stop_when' template appears, when the "
@@ -501,6 +687,16 @@ class ComputerTools:
                "unknown_after": {"type": "number", "minimum": 1, "maximum": 600,
                                  "description": "Optional. Return with status 'unknown_screen' if no rule/idle template matched for this many seconds."}},
               ["rules"]),
+            S("run_command",
+              "Run a shell command synchronously through the platform's own shell (PowerShell 7 or Windows PowerShell 5.1 on Windows, "
+              "bash -lc on macOS/Linux, sh on Android) and return stdout, stderr and the exit code. stdin is closed, so commands must not "
+              "ask for input. Prefer this for CLI-first work (querying the system, running scripts, opening applications); after a command "
+              "that changes the screen you get a fresh post-action screenshot. Each stream is truncated to 8000 characters.",
+              {"command": {"type": "string", "description": "Command line to run in the platform shell."},
+               "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 600000, "default": 30000,
+                              "description": "Kill the command and return timed_out=true after this many milliseconds."},
+               "cwd": {"type": "string", "description": "Working directory to run in. Defaults to the VC process working directory."}},
+              ["command"]),
         ] + win_specs
 
     # ------------------------------------------------------------------------
@@ -560,6 +756,15 @@ class ComputerTools:
             inp["text"] = hold_keys
         self._act("left_click_drag", inp)
         return ToolResult(f"dragged ({x1:g},{y1:g}) -> ({x2:g},{y2:g}). Take a screenshot to see the result.")
+
+    def t_path(self, points, duration_ms=None):
+        pts = [self._px(p["x"], p["y"]) for p in points]
+        inp = {"points": pts}
+        if duration_ms is not None:
+            inp["duration_ms"] = duration_ms
+        self._act("path", inp)
+        total = duration_ms if duration_ms is not None else 100 * (len(pts) - 1)
+        return ToolResult(f"path drawn through {len(pts)} points over {total}ms. Take a screenshot to see the result.")
 
     def t_move(self, x, y):
         self._act("mouse_move", {"coordinate": self._px(x, y)})
@@ -667,6 +872,32 @@ class ComputerTools:
         p = self._out(cx, cy)
         return ToolResult(f"clicked {template!r} at ({p[0]:g},{p[1]:g}) score {score:.2f}.", data={"score": round(score, 3), "x": p[0], "y": p[1]})
 
+    def t_click_text(self, text, region=None, threshold=0.85):
+        # The region arrives in the same coordinate system as every other tool;
+        # the OCR locator wants absolute screenshot pixels, so convert first.
+        reg = None
+        if region is not None:
+            a, b = self._px(region[0], region[1]), self._px(region[2], region[3])
+            reg = {"x0": a[0], "y0": a[1], "x1": b[0], "y1": b[1], "relative": False}
+        frame = self._capture_frame()
+        result = self.ocr_locator.locate(frame, text, threshold=threshold, region=reg)
+        if not result.found:
+            raise ToolError(
+                f"OCR could not click {text!r}: {result.error or 'text was not found'}; "
+                "nothing was clicked. Take a screenshot to see what is on screen, or pass "
+                "a region around the text and/or lower the threshold.")
+        matched = str(result.details.get("matched_text") or text)
+        cx, cy = result.center
+        self._act("left_click", {"coordinate": [cx, cy]})
+        p = self._out(cx, cy)
+        bbox = [round(v, 2) for v in result.bbox.as_xyxy()]
+        return ToolResult(
+            f"clicked text {matched!r} at ({p[0]:g},{p[1]:g}), confidence "
+            f"{result.confidence:.2f}, bbox {bbox}.",
+            data={"text": matched, "bbox": bbox,
+                  "confidence": round(float(result.confidence), 3),
+                  "x": p[0], "y": p[1]})
+
     # ---- run_rules ----
     @staticmethod
     def _compile_then(then, offset) -> list[dict]:
@@ -724,6 +955,47 @@ class ComputerTools:
         out.data = summary
         out.is_error = False
         return out
+
+    # ---- run_command ----
+    def t_run_command(self, command, timeout_ms=30000, cwd=None):
+        workdir = os.path.abspath(os.path.expanduser(cwd)) if cwd else os.getcwd()
+        if not os.path.isdir(workdir):
+            raise ToolError(f"Working directory does not exist or is not a directory: {workdir!r}")
+        argv = _shell_argv(command)
+        creationflags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                         if sys.platform.startswith("win") else 0)
+        try:
+            proc = subprocess.Popen(argv, cwd=workdir, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    creationflags=creationflags)
+        except OSError as exc:
+            raise ToolError(f"Could not start shell {argv[0]!r}: {exc}") from None
+        timed_out = False
+        try:
+            out_b, err_b = proc.communicate(timeout=timeout_ms / 1000.0)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            proc.kill()
+            out_b, err_b = proc.communicate()  # keep whatever was written before the kill
+        stdout, stderr = _decode_output(out_b), _decode_output(err_b)
+        out_total, err_total = len(stdout), len(stderr)
+        stdout, stderr = stdout[:RUN_COMMAND_OUTPUT_LIMIT], stderr[:RUN_COMMAND_OUTPUT_LIMIT]
+        head = (f"Command timed out after {timeout_ms} ms and was killed." if timed_out
+                else "Command finished.")
+        lines = [f"{head} exit_code={proc.returncode}, timed_out={str(timed_out).lower()}."]
+        for label, text, total in (("stdout", stdout, out_total), ("stderr", stderr, err_total)):
+            if not text:
+                lines.append(f"{label}: (empty)")
+                continue
+            lines.append(f"{label}:\n{text}")
+            if total > RUN_COMMAND_OUTPUT_LIMIT:
+                lines.append(f"[{label} truncated: showing first {RUN_COMMAND_OUTPUT_LIMIT} "
+                             f"of {total} characters]")
+        data = {"stdout": stdout, "stderr": stderr, "exit_code": proc.returncode,
+                "timed_out": timed_out,
+                "stdout_truncated": out_total > RUN_COMMAND_OUTPUT_LIMIT,
+                "stderr_truncated": err_total > RUN_COMMAND_OUTPUT_LIMIT}
+        return ToolResult("\n".join(lines), data=data)
 
 
 # ----------------------------------------------------------------------------

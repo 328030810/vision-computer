@@ -1,0 +1,21 @@
+[package]
+name = "vc-screenshot-pyo3"
+version.workspace = true
+edition.workspace = true
+description = "PyO3 bindings for the VC Rust screenshot engine"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+screenshot-core = { path = "../screenshot-core" }
+screenshot-feedback = { path = "../screenshot-feedback" }
+screenshot-windows = { path = "../screenshot-windows" }
+pyo3 = { version = "0.30.1", features = ["abi3-py312"] }
+
+[features]
+# Enabled by maturin when building the extension module. Keeping it optional
+# lets `cargo test --workspace` link the crate as a normal library.
+extension-module = ["pyo3/extension-module"]

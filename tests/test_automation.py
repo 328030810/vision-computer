@@ -34,24 +34,24 @@ if str(ROOT) not in sys.path:
 
 from PIL import Image  # noqa: E402
 
-from automation import (  # noqa: E402
+from vision_computer.automation import (  # noqa: E402
     MacroEngine,
     MacroError,
     RuleEngine,
     RuleEngineError,
     build_condition,
 )
-from automation.actions import ActionDispatcher  # noqa: E402
-from core.errors import RuleError  # noqa: E402
-from core.models import (  # noqa: E402
+from vision_computer.automation.actions import ActionDispatcher  # noqa: E402
+from vision_computer.core.errors import RuleError  # noqa: E402
+from vision_computer.core.models import (  # noqa: E402
     Action,
     ActionResult,
     Capability,
     Device,
     Screenshot,
 )
-from interfaces.computer import ComputerInterface  # noqa: E402
-from locator.image_locator import ImageLocator  # noqa: E402
+from vision_computer.interfaces.computer import ComputerInterface  # noqa: E402
+from vision_computer.locator.image_locator import ImageLocator  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -287,7 +287,7 @@ class MacroConditionalTests(unittest.TestCase):
                                               "name": "blocked"}},
             ],
         })
-        from automation.conditions import ConditionContext
+        from vision_computer.automation.conditions import ConditionContext
         context = ConditionContext(dry_run=True)
         context.variables.update({"ready": True, "blocked": False})
         self.assertTrue(condition.evaluate(context).matched)
@@ -401,26 +401,34 @@ class MacroDryRunTests(unittest.TestCase):
 
 class AutomationArchitectureTests(unittest.TestCase):
     def test_engine_modules_do_not_import_backends_or_ai_sdks(self):
-        forbidden_roots = {
-            "computer", "locator", "vision_agent", "computer_tools",
-            "computer_core", "local_engine", "anthropic", "openai", "google",
-            "mcp", "pyautogui", "mss", "PIL", "cv2", "numpy",
+        forbidden_prefixes = {
+            "vision_computer.computer", "vision_computer.locator",
+            "vision_agent", "computer_tools", "computer_core", "local_engine",
+            "anthropic", "openai", "google", "mcp", "pyautogui", "mss", "PIL",
+            "cv2", "numpy",
         }
-        allowed_roots = {"core", "interfaces", "automation", "__future__"}
-        for path in sorted((ROOT / "automation").glob("*.py")):
+        allowed_prefixes = {
+            "vision_computer.core", "vision_computer.interfaces",
+            "vision_computer.automation",
+        }
+
+        def _matches(name: str, prefixes: set[str]) -> bool:
+            return any(name == p or name.startswith(p + ".") for p in prefixes)
+
+        for path in sorted((ROOT / "vision_computer" / "automation").glob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
-                roots: list[str] = []
+                names: list[str] = []
                 if isinstance(node, ast.Import):
-                    roots = [alias.name.split(".")[0] for alias in node.names]
+                    names = [alias.name for alias in node.names]
                 elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                    roots = [node.module.split(".")[0]]
-                for root in roots:
-                    self.assertNotIn(root, forbidden_roots,
-                                     f"{path.name} imports forbidden module {root}")
-                    if root not in allowed_roots:
-                        self.assertIn(root, sys.stdlib_module_names,
-                                      f"{path.name} imports non-stdlib {root}")
+                    names = [node.module]
+                for name in names:
+                    self.assertFalse(_matches(name, forbidden_prefixes),
+                                     f"{path.name} imports forbidden module {name}")
+                    if not _matches(name, allowed_prefixes):
+                        self.assertIn(name.split(".")[0], sys.stdlib_module_names,
+                                      f"{path.name} imports non-stdlib {name}")
 
     def test_dispatcher_rejects_backend_specific_actions(self):
         computer = RecordingComputer(_scene())

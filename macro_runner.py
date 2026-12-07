@@ -27,25 +27,28 @@ import time
 from pathlib import Path
 from typing import Any
 
-from automation.actions import (
+from vision_computer.automation.actions import (
     IMAGE_STEPS,
     anchor_box,
     describe,
     render_arguments,
     scale_input,
 )
-from automation.macro_engine import MacroEngine, MacroError, MacroStep
-from computer import get_computer
-from core.errors import ComputerConnectionError
-from core.models import ActionResult, Action, Device, Screenshot
-from interfaces.computer import ComputerInterface
-from locator.image_locator import ImageLocator
+from vision_computer.automation.macro_engine import MacroEngine, MacroError, MacroStep
+from vision_computer.computer import get_computer
+from vision_computer.core.errors import ComputerConnectionError
+from vision_computer.core.models import ActionResult, Action, Device, Screenshot
+from vision_computer.interfaces.computer import ComputerInterface
+from vision_computer.locator.image_locator import ImageLocator
 
 try:
     import pyautogui
     from PIL import Image, ImageChops, ImageStat
 except ImportError as e:
-    sys.exit(f"缺少依赖:{e.name}\n请先运行:pip install -r requirements.txt")
+    # Never call sys.exit() at import time: this module is importable as a library.
+    raise ImportError(
+        f"缺少依赖:{e.name or e}。请先运行:pip install -r requirements.txt"
+    ) from e
 
 
 # 本地专用步骤(不是 Claude 的电脑控制动作):靠图像匹配"等画面"或"按图片找位置点击"

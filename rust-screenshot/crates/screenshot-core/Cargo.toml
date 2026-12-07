@@ -1,0 +1,8 @@
+[package]
+name = "screenshot-core"
+version.workspace = true
+edition.workspace = true
+description = "Platform-independent screenshot engine data model and backend interface"
+publish = false
+
+[dependencies]

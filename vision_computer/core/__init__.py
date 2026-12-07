@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""core —— Vision Computer domain core (standard library only).
+
+Nothing in this package may import a platform adapter, an AI SDK, the MCP SDK
+or any other third-party package.  ``tests/verify_layer_imports`` (and
+``verify_phase1.py``) enforce that rule by static import inspection.
+"""
+from __future__ import annotations
+
+from vision_computer.core.config import Config, default_config
+from vision_computer.core.errors import (
+    ActionCancelledError,
+    ActionTimeoutError,
+    CompatibilityError,
+    ComputerConnectionError,
+    ComputerError,
+    ConfigurationError,
+    CoordinateError,
+    DependencyCycleError,
+    DependencyError,
+    LifecycleError,
+    LocatorError,
+    MatchError,
+    PluginError,
+    RegistryError,
+    RuleError,
+    StorageError,
+    TemplateNotFoundError,
+    ToolError,
+    UnsupportedCapabilityError,
+    VersionConflictError,
+    VisionComputerError,
+    WindowError,
+)
+from vision_computer.core.events import Event, EventBus, Events, Subscription, get_event_bus, set_event_bus
+from vision_computer.core.lifecycle import ALLOWED_TRANSITIONS, Lifecycle, LifecycleState
+from vision_computer.core.logging import configure_logging, get_logger
+from vision_computer.core.version import VERSION, __version__
+from vision_computer.core.models import (
+    COMPUTER_ACTION_NAMES,
+    LEGACY_ACTION_NAMES,
+    Action,
+    ActionResult,
+    BBox,
+    Capability,
+    CapabilityName,
+    CoordinateSpace,
+    CoordinateTransform,
+    Device,
+    LocateResult,
+    Screen,
+    Screenshot,
+    ToolResult,
+    ToolSpec,
+    VerifyResult,
+    WaitResult,
+)
+
+__all__ = [
+    "__version__",
+    "VERSION",
+    "Config",
+    "default_config",
+    "VisionComputerError",
+    "ConfigurationError",
+    "RegistryError",
+    "LifecycleError",
+    "ComputerError",
+    "ComputerConnectionError",
+    "ActionTimeoutError",
+    "ActionCancelledError",
+    "CoordinateError",
+    "UnsupportedCapabilityError",
+    "WindowError",
+    "LocatorError",
+    "MatchError",
+    "TemplateNotFoundError",
+    "ToolError",
+    "RuleError",
+    "PluginError",
+    "DependencyError",
+    "DependencyCycleError",
+    "VersionConflictError",
+    "StorageError",
+    "CompatibilityError",
+    "Event",
+    "EventBus",
+    "Events",
+    "Subscription",
+    "get_event_bus",
+    "set_event_bus",
+    "Lifecycle",
+    "LifecycleState",
+    "ALLOWED_TRANSITIONS",
+    "configure_logging",
+    "get_logger",
+    "BBox",
+    "CoordinateSpace",
+    "CoordinateTransform",
+    "CapabilityName",
+    "Capability",
+    "Screen",
+    "Device",
+    "Screenshot",
+    "LEGACY_ACTION_NAMES",
+    "COMPUTER_ACTION_NAMES",
+    "Action",
+    "ActionResult",
+    "LocateResult",
+    "WaitResult",
+    "VerifyResult",
+    "ToolResult",
+    "ToolSpec",
+]

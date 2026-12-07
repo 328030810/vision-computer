@@ -3,7 +3,7 @@
 **Pixel-level desktop automation for Python.** Vision Computer captures the
 screen, finds UI elements by image, OCR, region or an optional vision model,
 and drives the real mouse and keyboard. It ships a capture/input engine,
-locator engine, macro engine, reactive rule engine, plugin system, and 18
+locator engine, macro engine, reactive rule engine, plugin system, and 21
 model-independent tools exposed over MCP stdio, HTTP and REST.
 
 Everything works from pixels: no DOM, no accessibility tree, no per-application
@@ -34,10 +34,11 @@ or a game launcher.
 - **Plugin System** — manifest validation, entrypoint loading, dependency and
   version resolution, install/enable/disable/uninstall lifecycle, and
   JSON-schema-validated plugin tools.
-- **18 model-independent tools** — `screenshot`, `zoom`, `click`, `drag`,
-  `move`, `scroll`, `type_text`, `press_key`, `wait`, `cursor_position`,
-  `save_template`, `list_templates`, `find_image`, `wait_for_image`,
-  `click_image`, `run_rules`, `list_windows`, `focus_window`.
+- **21 model-independent tools** — `screenshot`, `zoom`, `click`, `drag`,
+  `path`, `move`, `scroll`, `type_text`, `press_key`, `wait`,
+  `cursor_position`, `save_template`, `list_templates`, `find_image`,
+  `wait_for_image`, `click_image`, `click_text`, `run_rules`, `run_command`,
+  `list_windows`, `focus_window`.
 - **Every agent, one server** — MCP over stdio, MCP over HTTP, REST
   (`/tools`, `/call/<tool>`, `/openapi.json`, `/health`), plus provider-ready
   schemas for OpenAI, Anthropic, Gemini and MCP.
@@ -50,12 +51,28 @@ or a game launcher.
 
 ## Installation
 
-Python **3.9+** is required. Run it on the machine whose screen you want to
-control.
+Python **3.9+** is required on macOS and Linux; **Windows requires Python
+3.12 or newer** (the Rust screen-capture engine is built for Python 3.12+).
+Run it on the machine whose screen you want to control.
 
 ```bash
 pip install vision-computer
 ```
+
+**Windows:** the screen-capture engine (`vc-screenshot`, source in
+[`rust-screenshot/`](rust-screenshot/)) is installed together with
+`vision-computer`. It is not on PyPI, so build it once from a source checkout
+(needs Python 3.12+, the Rust toolchain and the MSVC build tools) and install
+both wheels with one command:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build_windows.ps1
+pip install vision-computer --find-links dist
+```
+
+On Windows with Python older than 3.12 the first capture raises
+`Windows screen capture requires Python 3.12 or newer`. macOS and Linux do not
+install or use `vc-screenshot`.
 
 Optional extras:
 
@@ -68,15 +85,33 @@ pip install "vision-computer[all]"        # all of the above
 pip install "vision-computer[dev]"        # pytest, black, flake8, build, twine
 ```
 
-The 18-tool server only needs the base install. `opencv-python-headless` is
+The 21-tool server only needs the base install. `opencv-python-headless` is
 optional; without it the locator falls back to NumPy (slower, same results).
 NumPy is a base dependency because the fallback matcher needs it.
+
+### Import namespace
+
+**Changed in 0.1.0:** all framework packages live under the `vision_computer`
+namespace. Top-level imports such as `import core`, `import computer` or
+`import locator` are no longer installed and raise `ModuleNotFoundError`.
+
+```python
+import vision_computer
+from vision_computer.computer import get_computer
+from vision_computer.core.models import Screenshot
+from vision_computer.locator.image_locator import ImageLocator
+```
+
+The command-line modules at the repository root (`computer_server.py`,
+`vision_agent.py`, `macro_runner.py`, `rule_runner.py`, `compat.py`, ...) remain
+top-level modules, so `python computer_server.py` and `python vision_agent.py`
+keep working unchanged. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Platform prerequisites
 
 | Platform | What to install / enable |
 |---|---|
-| **Windows** | Nothing extra. Run as administrator only if you automate elevated apps. |
+| **Windows** | **Python 3.12+**; build and install the bundled screenshot engine as shown above. Run as administrator only if you automate elevated apps. |
 | **macOS** | Grant **Screen Recording** and **Accessibility** to your terminal/IDE. Optional: `pip install pyobjc-framework-Quartz` for window enumeration. |
 | **Linux X11** | `sudo apt install python3-tk python3-dev xclip wmctrl` (X11 session, not Wayland). |
 | **Linux Wayland** | **Not implemented.** Use an X11/XWayland session with `DISPLAY` set. |
@@ -89,8 +124,8 @@ NumPy is a base dependency because the fallback matcher needs it.
 ### Screenshot → locate → click
 
 ```python
-from computer import get_computer
-from locator.image_locator import ImageLocator
+from vision_computer.computer import get_computer
+from vision_computer.locator.image_locator import ImageLocator
 
 # Auto-selects the Windows / macOS / Linux-X11 backend.
 with get_computer() as pc:
@@ -112,7 +147,7 @@ with get_computer() as pc:
 Create the template from a crop of the screenshot you just took:
 
 ```python
-from locator.image_locator import ImageLocator
+from vision_computer.locator.image_locator import ImageLocator
 
 shot = pc.get_screenshot()
 crop = shot.image.crop((100, 200, 220, 240))
@@ -128,7 +163,7 @@ screenshot is retained in-process (see `AGENT_TOOL.md`).
 
 ```bash
 vision-computer --version
-vision-computer tools mcp                 # 18 tool definitions as JSON
+vision-computer tools mcp                 # 21 tool definitions as JSON
 vision-computer doctor                    # dependency / window diagnostics
 vision-computer serve --list-tools mcp    # same as computer_server.py
 vision-computer serve --http 8765         # MCP + REST server
@@ -150,8 +185,8 @@ python rule_runner.py rules.json --poll 0.05
 ### Pick a backend or locator explicitly
 
 ```python
-from computer import get_computer
-from locator.region_locator import RegionLocator
+from vision_computer.computer import get_computer
+from vision_computer.locator.region_locator import RegionLocator
 
 pc = get_computer("windows", max_edge=1600, dry_run=False)
 locator = RegionLocator(region=(0, 0, 800, 600), relative=False)
@@ -178,11 +213,18 @@ locator = RegionLocator(region=(0, 0, 800, 600), relative=False)
                     └──────────────────────────────────────────────┘
 ```
 
-- `core/` is standard-library only and has no adapter or AI-SDK imports.
-- `interfaces/` defines the four ports: Computer, Locator, Plugin, Storage.
-- `automation/` depends only on the ports and `core/`; an AST test enforces it.
-- `computer/` and `locator/` hold concrete platform/algorithm adapters.
-- `runtime/` owns registries, dependency resolution and plugin installation.
+All seven framework packages live under `vision_computer/`:
+
+- `vision_computer/core/` is standard-library only and has no adapter or
+  AI-SDK imports.
+- `vision_computer/interfaces/` defines the four ports: Computer, Locator,
+  Plugin, Storage.
+- `vision_computer/automation/` depends only on the ports and `core/`; an AST
+  test enforces it.
+- `vision_computer/computer/` and `vision_computer/locator/` hold concrete
+  platform/algorithm adapters.
+- `vision_computer/runtime/` owns registries, dependency resolution and plugin
+  installation.
 - Root modules (`computer_tools.py`, `computer_server.py`, `vision_agent.py`,
   `macro_runner.py`, `rule_runner.py`) are the stable application surface and
   preserve the legacy APIs.
@@ -221,7 +263,7 @@ Re-verification instructions per platform: [`PLATFORM_SUPPORT.md`](PLATFORM_SUPP
 | [`docs/PLUGIN_GUIDE.md`](docs/PLUGIN_GUIDE.md) | Manifest format, lifecycle, example plugin, packaging and testing |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment, security hardening, performance tuning |
 | [`docs/README_ZH.md`](docs/README_ZH.md) | 原中文使用说明(历史版本) |
-| [`AGENT_TOOL.md`](AGENT_TOOL.md) | The 18-tool contract and MCP/HTTP surface |
+| [`AGENT_TOOL.md`](AGENT_TOOL.md) | The 21-tool contract and MCP/HTTP surface |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history and known issues |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Pre-release, release, post-release steps |
 
@@ -237,7 +279,7 @@ for the full documentation tree.
 ```bash
 python -m unittest discover -s tests     # full suite
 python verify_phase1.py                  # 22 architecture/compatibility checks
-python -m computer_server --list-tools mcp   # 18 tools
+python -m computer_server --list-tools mcp   # 21 tools
 ```
 
 Phase 5 baseline: **212 tests — 200 pass, 0 fail, 12 NOT VERIFIED**. The 12

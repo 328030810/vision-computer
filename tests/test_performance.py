@@ -36,8 +36,8 @@ from pathlib import Path
 import pyautogui
 from PIL import Image, ImageDraw
 
-from computer.windows import WindowsComputer
-from locator import ImageLocator
+from vision_computer.computer.windows import WindowsComputer
+from vision_computer.locator import ImageLocator
 from tests.fixtures.generate_fixtures import FIXTURES_DIR
 
 RESULTS_PATH = FIXTURES_DIR / "phase5_performance.json"

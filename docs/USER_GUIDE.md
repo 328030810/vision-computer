@@ -26,7 +26,7 @@ The same core powers four application surfaces:
 | Surface | Entry point | Use it for |
 |---|---|---|
 | Python API | `computer`, `locator`, `automation` | Embedding automation in your own program |
-| MCP / HTTP / REST server | `vision-computer serve` | Letting any agent (Claude, OpenAI, Gemini, custom) drive the desktop through 18 tools |
+| MCP / HTTP / REST server | `vision-computer serve` | Letting any agent (Claude, OpenAI, Gemini, custom) drive the desktop through 21 tools |
 | Macro replay | `vision-computer macro` | Deterministic, offline replay of recorded action sequences |
 | Reactive rules | `vision-computer rule` | Fast local screen-watching: "when this appears, do that" |
 | Claude agent | `vision-computer agent` | Natural-language tasks explored by Claude, optionally recorded into macros |
@@ -128,7 +128,7 @@ sudo apt install xdotool
 ```bash
 vision-computer --version          # vision-computer 0.1.0
 vision-computer doctor             # dependency + window backend diagnostics
-vision-computer tools mcp | head   # 18 tool definitions
+vision-computer tools mcp | head   # 21 tool definitions
 python -c "import computer_core, computer_tools, computer_server, vision_agent, macro_runner, rule_runner"
 ```
 
@@ -551,7 +551,7 @@ Rule fields: `name`, `image`/`template`, `condition`/`when`, `threshold`,
 `pause_on`, `pause_timeout`, `on_pause_timeout`. Action entries accept
 `name`, `input`, `at: "match"`, `offset`, and `after`.
 
-`run_rules` (the 18-tool surface) accepts an inline rules object with
+`run_rules` (the 21-tool surface) accepts an inline rules object with
 `rules`, `stop_when`, `idle`, `timeout`, `unknown_after`; it is the same engine.
 
 ### 6.6 Claude agent

@@ -1,0 +1,11 @@
+[package]
+name = "screenshot-cli"
+version.workspace = true
+edition.workspace = true
+description = "Local diagnostic and capture command-line interface"
+publish = false
+
+[dependencies]
+screenshot-core = { path = "../screenshot-core" }
+screenshot-benchmark = { path = "../screenshot-benchmark" }
+screenshot-windows = { path = "../screenshot-windows" }

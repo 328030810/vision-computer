@@ -10,6 +10,41 @@ and the plugin core protocol version (`1.0.0`).
 
 ---
 
+## [Unreleased]
+
+### Changed — BREAKING: namespaced package layout
+
+- All framework packages now install under the `vision_computer` namespace:
+  `vision_computer.core`, `vision_computer.interfaces`,
+  `vision_computer.computer`, `vision_computer.locator`,
+  `vision_computer.automation`, `vision_computer.runtime` and
+  `vision_computer.plugins`. The generic top-level packages (`core`,
+  `computer`, `runtime`, `locator`, `plugins`, `interfaces`, `automation`) are
+  no longer installed, so they cannot collide with other projects.
+- Import paths changed accordingly, for example `from computer import
+  get_computer` is now `from vision_computer.computer import get_computer`,
+  and `from core.models import Screenshot` is now
+  `from vision_computer.core.models import Screenshot`.
+- `pyproject.toml` package list, package data (`vision_computer.locator`),
+  dynamic version source (`vision_computer.core.version`) and `MANIFEST.in`
+  paths updated for the new layout.
+- Root command-line modules (`computer_server`, `vision_agent`,
+  `macro_runner`, `rule_runner`, `compat`, ...) remain top-level modules, so
+  `python computer_server.py` and the `vision-computer` console script keep
+  working unchanged.
+- Tests, examples and `verify_phase1.py` updated to the new import paths.
+
+### Fixed
+
+- Importing `vision_computer.computer.desktop` (and the `macro_runner`,
+  `rule_runner`, `vision_agent` modules) with a missing dependency no longer
+  calls `sys.exit()` at import time, which used to terminate the host process
+  and abort pytest collection. These modules now raise `ImportError` with an
+  actionable installation message; `sys.exit()` remains only inside CLI
+  `main()` functions.
+
+---
+
 ## [0.1.0] — 2026-12-06
 
 First packaged alpha release. It consolidates the Phase 1–5 architecture and

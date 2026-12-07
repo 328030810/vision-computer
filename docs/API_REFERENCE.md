@@ -830,7 +830,7 @@ from computer_tools import to_provider_tools, result_to_mcp, result_to_anthropic
 to_provider_tools(specs, "mcp" | "openai" | "openai-responses" | "anthropic" | "gemini")
 ```
 
-### 7.2 The 18 tools
+### 7.2 The 21 tools
 
 | Tool | Read-only | Required arguments |
 |---|---|---|
@@ -838,6 +838,7 @@ to_provider_tools(specs, "mcp" | "openai" | "openai-responses" | "anthropic" | "
 | `zoom` | yes | `x0`, `y0`, `x1`, `y1` |
 | `click` | no | `x`, `y` (optional `button`, `count`, `hold_keys`) |
 | `drag` | no | `x1`, `y1`, `x2`, `y2` |
+| `path` | no | `points` (optional `duration_ms`) |
 | `move` | no | `x`, `y` |
 | `scroll` | no | `direction` (optional `amount`, `x`, `y`) |
 | `type_text` | no | `text` |
@@ -849,7 +850,9 @@ to_provider_tools(specs, "mcp" | "openai" | "openai-responses" | "anthropic" | "
 | `find_image` | yes | `template` |
 | `wait_for_image` | yes | `template` |
 | `click_image` | no | `template` |
+| `click_text` | no | `text` (optional `region`, `threshold`) |
 | `run_rules` | no | `rules` |
+| `run_command` | no | `command` (optional `timeout_ms`, `cwd`) |
 | `list_windows` | yes | — |
 | `focus_window` | no | `window` |
 

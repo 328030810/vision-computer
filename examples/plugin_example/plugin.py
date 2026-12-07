@@ -24,9 +24,9 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
-from core.errors import PluginError
-from plugins.base import BasePlugin, PluginTool
-from plugins.manifest import Manifest
+from vision_computer.core.errors import PluginError
+from vision_computer.plugins.base import BasePlugin, PluginTool
+from vision_computer.plugins.manifest import Manifest
 
 _SCHEMA_TEXT_STATS = {
     "type": "object",

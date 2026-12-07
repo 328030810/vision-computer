@@ -39,14 +39,14 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from automation import MacroEngine, RuleEngine
-from computer.android import AndroidComputer
-from computer.base import BaseComputer
-from computer.linux import LinuxComputer, WAYLAND_LIMITATIONS
-from computer.macos import MacOSComputer
-from computer.windows import WindowsComputer
-from core.errors import LocatorError
-from core.models import (
+from vision_computer.automation import MacroEngine, RuleEngine
+from vision_computer.computer.android import AndroidComputer
+from vision_computer.computer.base import BaseComputer
+from vision_computer.computer.linux import LinuxComputer, WAYLAND_LIMITATIONS
+from vision_computer.computer.macos import MacOSComputer
+from vision_computer.computer.windows import WindowsComputer
+from vision_computer.core.errors import LocatorError
+from vision_computer.core.models import (
     ActionResult,
     BBox,
     Capability,
@@ -56,9 +56,9 @@ from core.models import (
     VerifyResult,
     WaitResult,
 )
-from interfaces.computer import ComputerInterface
-from interfaces.locator import LocatorInterface
-from locator import (
+from vision_computer.interfaces.computer import ComputerInterface
+from vision_computer.interfaces.locator import LocatorInterface
+from vision_computer.locator import (
     ImageLocator,
     LocatorResult,
     ModelVisionLocator,
@@ -483,7 +483,7 @@ class ContractComputer(ComputerInterface):
 
     @staticmethod
     def _action(name, arguments):
-        from core.models import Action
+        from vision_computer.core.models import Action
         return Action(name=name, arguments=arguments)
 
     def click(self, x, y, *, button="left", count=1, hold_keys=None):

@@ -9,8 +9,8 @@ include *.md
 recursive-include docs *.md
 recursive-include examples *.py *.json *.md
 recursive-include demo *.html *.json *.md
-recursive-include plugins/examples *.py *.json *.md
-include locator/_windows_ocr.ps1
+recursive-include vision_computer/plugins/examples *.py *.json *.md
+include vision_computer/locator/_windows_ocr.ps1
 
 recursive-include tests *.py *.json *.png
 

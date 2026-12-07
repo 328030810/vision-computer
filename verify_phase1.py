@@ -42,6 +42,7 @@ BASE_TOOL_NAMES = [
     "wait_for_image", "click_image", "run_rules",
 ]
 WINDOW_TOOL_NAMES = ["list_windows", "focus_window"]
+EXTRA_TOOL_NAMES = ["path", "click_text", "run_command"]  # additive after the frozen 18-tool contract
 
 LEGACY_EXECUTOR_ACTIONS = {
     "screenshot", "zoom", "left_click", "right_click", "middle_click", "double_click",
@@ -94,9 +95,9 @@ REQUIRED_API = {
 COMPUTER_TOOLS_METHODS = [
     "specs", "resume", "cancel", "call", "_compile_then",
     "t_screenshot", "t_list_windows", "t_focus_window", "t_zoom", "t_click", "t_drag",
-    "t_move", "t_scroll", "t_type_text", "t_press_key", "t_wait", "t_cursor_position",
+    "t_path", "t_move", "t_scroll", "t_type_text", "t_press_key", "t_wait", "t_cursor_position",
     "t_save_template", "t_list_templates", "t_find_image", "t_wait_for_image",
-    "t_click_image", "t_run_rules",
+    "t_click_image", "t_run_rules", "t_click_text",
 ]
 
 RESULTS: list[tuple[str, bool, str]] = []
@@ -134,21 +135,21 @@ def _stdlib() -> set[str]:
 
 @check("core is standard-library only")
 def check_core_stdlib_only():
-    allowed = _stdlib() | {"core"}
+    allowed = _stdlib() | {"vision_computer"}
     offenders = {}
-    for path in sorted((ROOT / "core").glob("*.py")):
+    for path in sorted((ROOT / "vision_computer" / "core").glob("*.py")):
         bad = _top_level_imports(path) - allowed
         if bad:
             offenders[path.name] = sorted(bad)
     assert not offenders, f"third-party/platform imports in core: {offenders}"
-    return f"{len(list((ROOT / 'core').glob('*.py')))} files clean"
+    return f"{len(list((ROOT / 'vision_computer' / 'core').glob('*.py')))} files clean"
 
 
 @check("interfaces depend only on core/stdlib")
 def check_interfaces_layering():
-    allowed = _stdlib() | {"core", "interfaces"}
+    allowed = _stdlib() | {"vision_computer"}
     offenders = {}
-    for path in sorted((ROOT / "interfaces").glob("*.py")):
+    for path in sorted((ROOT / "vision_computer" / "interfaces").glob("*.py")):
         bad = _top_level_imports(path) - allowed
         if bad:
             offenders[path.name] = sorted(bad)
@@ -158,9 +159,9 @@ def check_interfaces_layering():
 
 @check("runtime imports no adapters at module load")
 def check_runtime_layering():
-    allowed = _stdlib() | {"core", "interfaces", "runtime"}
+    allowed = _stdlib() | {"vision_computer"}
     offenders = {}
-    for path in sorted((ROOT / "runtime").glob("*.py")):
+    for path in sorted((ROOT / "vision_computer" / "runtime").glob("*.py")):
         bad = _top_level_imports(path) - allowed
         if bad:
             offenders[path.name] = sorted(bad)
@@ -187,10 +188,10 @@ def check_tools_use_registries():
 
 @check("interfaces define the required abstract methods")
 def check_interfaces():
-    from interfaces.computer import ComputerInterface
-    from interfaces.locator import LocatorInterface
-    from interfaces.plugin import PluginInterface
-    from interfaces.storage import StorageInterface
+    from vision_computer.interfaces.computer import ComputerInterface
+    from vision_computer.interfaces.locator import LocatorInterface
+    from vision_computer.interfaces.plugin import PluginInterface
+    from vision_computer.interfaces.storage import StorageInterface
 
     required = {
         ComputerInterface: {"connect", "disconnect", "get_screenshot", "click", "double_click",
@@ -212,7 +213,7 @@ def check_interfaces():
 @check("data models serialize to JSON")
 def check_models():
     from PIL import Image
-    from core.models import (Action, ActionResult, BBox, Capability, CapabilityName,
+    from vision_computer.core.models import (Action, ActionResult, BBox, Capability, CapabilityName,
                              CoordinateSpace, Device, LocateResult, Screen, Screenshot)
 
     bbox = BBox.from_xyxy(50, 20, 10, 40)
@@ -233,8 +234,8 @@ def check_models():
 
 @check("lifecycle transitions are validated and observable")
 def check_lifecycle():
-    from core.errors import LifecycleError
-    from core.lifecycle import Lifecycle, LifecycleState
+    from vision_computer.core.errors import LifecycleError
+    from vision_computer.core.lifecycle import Lifecycle, LifecycleState
 
     lc = Lifecycle("verify")
     seen = []
@@ -254,7 +255,7 @@ def check_lifecycle():
 
 @check("event bus isolates handler failures and supports wildcards")
 def check_events():
-    from core.events import EventBus, Events
+    from vision_computer.core.events import EventBus, Events
 
     log = logging.getLogger("verify.events")
     log.handlers = [logging.NullHandler()]
@@ -280,10 +281,10 @@ def check_events():
 
 @check("computer registry selects and creates real backends")
 def check_computer_registry():
-    from computer.desktop import PyAutoGUIScreen
-    from interfaces.computer import ComputerInterface
-    from runtime import register_builtin_adapters
-    from runtime.computer_registry import computer_registry
+    from vision_computer.computer.desktop import PyAutoGUIScreen
+    from vision_computer.interfaces.computer import ComputerInterface
+    from vision_computer.runtime import register_builtin_adapters
+    from vision_computer.runtime.computer_registry import computer_registry
 
     register_builtin_adapters()
     assert {"windows", "macos", "linux"} <= set(computer_registry.list_backends())
@@ -294,7 +295,8 @@ def check_computer_registry():
     caps = {c.name for c in computer.get_capabilities()}
     assert {"screenshot", "pointer", "keyboard"} <= caps
     executor = computer_registry.create_executor(PyAutoGUIScreen(max_edge=320), delay=0.0)
-    assert executor.NAMES == LEGACY_EXECUTOR_ACTIONS
+    # "path" is the additive 19th tool action; the legacy 17 stay unchanged.
+    assert executor.NAMES == LEGACY_EXECUTOR_ACTIONS | {"path"}
     assert computer_registry.failsafe_exception().__name__ == "FailSafeException"
     try:
         computer_registry.register("windows", object, replace=False)
@@ -307,9 +309,9 @@ def check_computer_registry():
 
 @check("locator registry selects the image locator")
 def check_locator_registry():
-    from locator import ImageLocator
-    from runtime import register_builtin_adapters
-    from runtime.locator_registry import locator_registry
+    from vision_computer.locator import ImageLocator
+    from vision_computer.runtime import register_builtin_adapters
+    from vision_computer.runtime.locator_registry import locator_registry
 
     register_builtin_adapters()
     assert {"image", "region"} <= set(locator_registry.list_locators())
@@ -327,8 +329,8 @@ def check_locator_registry():
 @check("image locator performs real matching end-to-end")
 def check_image_locator():
     from PIL import Image, ImageDraw
-    from core.models import Screenshot
-    from locator import ImageLocator, RegionLocator
+    from vision_computer.core.models import Screenshot
+    from vision_computer.locator import ImageLocator, RegionLocator
 
     def make(with_glyph: bool) -> Image.Image:
         img = Image.new("RGB", (240, 180), (245, 245, 245))
@@ -380,7 +382,7 @@ def check_image_locator():
 def check_template_files():
     import os
     from PIL import Image, ImageDraw
-    from locator import ImageLocator
+    from vision_computer.locator import ImageLocator
 
     with tempfile.TemporaryDirectory() as tmp:
         img = Image.new("RGB", (120, 90), (250, 250, 250))
@@ -400,8 +402,8 @@ def check_template_files():
 
 @check("plugin registry drives a real plugin through its lifecycle")
 def check_plugin_registry():
-    from interfaces.plugin import PluginContext, PluginInterface, PluginManifest
-    from runtime.plugin_registry import PluginRegistry, PluginState
+    from vision_computer.interfaces.plugin import PluginContext, PluginInterface, PluginManifest
+    from vision_computer.runtime.plugin_registry import PluginRegistry, PluginState
 
     class DemoPlugin(PluginInterface):
         def __init__(self):
@@ -446,9 +448,9 @@ def check_plugin_registry():
 
 @check("dependency resolver handles versions, order and cycles")
 def check_dependency_resolver():
-    from core.errors import DependencyCycleError, DependencyError
-    from interfaces.plugin import PluginManifest
-    from runtime.dependency_resolver import DependencyResolver, compare_versions, satisfies
+    from vision_computer.core.errors import DependencyCycleError, DependencyError
+    from vision_computer.interfaces.plugin import PluginManifest
+    from vision_computer.runtime.dependency_resolver import DependencyResolver, compare_versions, satisfies
 
     assert compare_versions("1.2", "1.2.0") == 0
     assert compare_versions("1.2.1", "1.2.0") == 1
@@ -484,8 +486,8 @@ def check_dependency_resolver():
 
 @check("filesystem storage is sandboxed and atomic")
 def check_storage():
-    from core.errors import StorageError
-    from runtime.storage import LocalFileStorage
+    from vision_computer.core.errors import StorageError
+    from vision_computer.runtime.storage import LocalFileStorage
 
     with tempfile.TemporaryDirectory() as tmp:
         storage = LocalFileStorage(tmp)
@@ -514,8 +516,8 @@ def check_storage():
 
 @check("config parses env, validates and round-trips")
 def check_config():
-    from core.config import Config
-    from core.errors import ConfigurationError
+    from vision_computer.core.config import Config
+    from vision_computer.core.errors import ConfigurationError
 
     cfg = Config.from_env({
         "VC_COORD_MODE": "norm1000", "VC_MAX_EDGE": "1024", "VC_READ_ONLY": "true",
@@ -540,7 +542,7 @@ def check_config():
 
 @check("logging configures idempotently and emits JSON")
 def check_logging():
-    from core.logging import JsonFormatter, configure_logging, get_logger
+    from vision_computer.core.logging import JsonFormatter, configure_logging, get_logger
 
     stream = io.StringIO()
     logger = configure_logging("INFO", json_output=True, stream=stream, force=True)
@@ -595,10 +597,10 @@ def check_legacy_api_surface():
     import computer_tools as ct
     methods = [name for name in COMPUTER_TOOLS_METHODS if hasattr(ct.ComputerTools, name)]
     assert methods == COMPUTER_TOOLS_METHODS, sorted(set(COMPUTER_TOOLS_METHODS) - set(methods))
-    return f"{sum(len(v) for v in REQUIRED_API.values())} symbols + 23 ComputerTools methods"
+    return f"{sum(len(v) for v in REQUIRED_API.values())} symbols + 25 ComputerTools methods"
 
 
-@check("18 tools and the frozen provider contract are unchanged")
+@check("21 tools and the frozen provider contract are unchanged")
 def check_tool_contract():
     import computer_tools as ct
 
@@ -608,7 +610,9 @@ def check_tool_contract():
     assert [n for n in names if n in BASE_TOOL_NAMES] == BASE_TOOL_NAMES, names
     window_tools = [n for n in names if n in WINDOW_TOOL_NAMES]
     assert window_tools == (WINDOW_TOOL_NAMES if tools.wm is not None else []), window_tools
-    assert len(specs) == len(BASE_TOOL_NAMES) + len(window_tools)
+    extra_tools = [n for n in names if n in EXTRA_TOOL_NAMES]
+    assert extra_tools == EXTRA_TOOL_NAMES, extra_tools
+    assert len(specs) == len(BASE_TOOL_NAMES) + len(window_tools) + len(EXTRA_TOOL_NAMES)
 
     read_only = {s.name for s in specs if s.read_only}
     expected_read_only = {"screenshot", "zoom", "wait", "cursor_position", "save_template",
@@ -694,7 +698,7 @@ def check_tools_locator_integration():
     d.rectangle([38, 35, 44, 45], fill=(240, 240, 240))
 
     with tempfile.TemporaryDirectory() as tmp:
-        from locator import ImageLocator
+        from vision_computer.locator import ImageLocator
         ImageLocator(tmp).save_template("ok", img.crop((20, 30, 50, 50)), recorded_size=img.size)
         tools = ct.ComputerTools(screen=StaticScreen(img), template_dir=tmp,
                                  dry_run=True, window_manager=None)

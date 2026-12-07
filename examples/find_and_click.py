@@ -26,14 +26,14 @@ _ROOT = Path(__file__).resolve().parents[1]
 if (_ROOT / "computer").is_dir() and str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from computer import get_computer
-from core.errors import (
+from vision_computer.computer import get_computer
+from vision_computer.core.errors import (
     ComputerConnectionError,
     ComputerError,
     LocatorError,
     MatchError,
 )
-from locator.image_locator import ImageLocator
+from vision_computer.locator.image_locator import ImageLocator
 
 
 def _resolve_template(name: str, template_dir: str) -> str:

@@ -27,12 +27,12 @@ an activated virtual environment with `[dev]` installed.
 
 ```bash
 python -c "import computer_core; import computer_tools; import computer_server; import vision_agent; import macro_runner; import rule_runner"
-python -m computer_server --list-tools mcp        # must list 18 tools
+python -m computer_server --list-tools mcp        # must list 21 tools
 python verify_phase1.py                          # must print 22/22
 ```
 
 - [ ] Legacy import command exits 0.
-- [ ] 18 tools present; names/schemas unchanged.
+- [ ] 21 tools present; names/schemas unchanged.
 - [ ] `verify_phase1.py` 22/22.
 
 ### 1.2 Tests
@@ -136,7 +136,7 @@ python -c "import computer_core, computer_tools, computer_server, vision_agent, 
 
 - [ ] Wheel installs in a clean environment without building from source.
 - [ ] `vision-computer --version` prints `0.1.0`.
-- [ ] `vision-computer tools mcp` prints 18 tools.
+- [ ] `vision-computer tools mcp` prints 21 tools.
 - [ ] Legacy imports succeed (or the missing optional dependency is documented
       and expected).
 - [ ] `vision-computer --help` lists all commands.
@@ -164,7 +164,7 @@ vision-computer macro examples/macro_example.json --dry-run --countdown 0
 - [ ] Screenshot saved with non-zero dimensions (or documented NOT VERIFIED
       with the real OS error).
 - [ ] `cursor_position` returns coordinates.
-- [ ] 18 tools.
+- [ ] 21 tools.
 - [ ] Macro dry-run parses all 5 steps without input injection.
 - [ ] Rule dry-run on a real desktop evaluates conditions (needs templates).
 
@@ -256,6 +256,6 @@ python -m twine upload dist/*
 | `python -m build` | See `PHASE_6_REPORT.md` |
 | Clean-venv wheel install | See `PHASE_6_REPORT.md` |
 | Full test suite | See `PHASE_6_REPORT.md` |
-| 18 tools / imports / Phase 1 | See `PHASE_6_REPORT.md` |
+| 21 tools / imports / Phase 1 | See `PHASE_6_REPORT.md` |
 | Platform support claims | Windows PARTIALLY VERIFIED; macOS/Linux X11 NOT VERIFIED; Wayland/Android NOT IMPLEMENTED |
 | PyPI upload | **Not performed — no credentials** |

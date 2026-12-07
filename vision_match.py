@@ -7,7 +7,7 @@
 (``macro_runner.py``、``local_engine.py``、``rule_runner.py``)无需修改。
 
 新代码请用:
-    from locator import ImageLocator
+    from vision_computer.locator import ImageLocator
     locator = ImageLocator("templates")
     result = locator.locate(screenshot, "ok_button")   # LocateResult(found, bbox, confidence, ...)
 
@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 # All matching primitives now live in locator.image_locator.
-from locator.image_locator import (  # noqa: F401
+from vision_computer.locator.image_locator import (  # noqa: F401
     Image,
     MatchError,
     _scores_cv2,

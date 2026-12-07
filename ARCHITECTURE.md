@@ -20,7 +20,7 @@ Phase 1 establishes the structural seams needed to evolve Vision Computer withou
    Windows, macOS, and Linux/X11 are adapters behind `ComputerInterface`; new
    platforms (Wayland, Android) can be added without editing core or tool code.
 4. **Existing behaviour is preserved.**
-   The 18 tools, HTTP/MCP contracts, CLI flags, JSON formats, action names, and
+   The 21 tools, HTTP/MCP contracts, CLI flags, JSON formats, action names, and
    every public symbol listed in `API_INVENTORY.md` continue to work through
    compatibility shims.
 5. **Extension is explicit.**
@@ -130,7 +130,7 @@ VisionComputer/
 ├── computer_core.py             # compatibility shim -> computer.desktop
 ├── computer_windows.py          # compatibility shim -> computer.window/platforms
 ├── vision_match.py              # compatibility shim + pick/find CLI
-├── computer_tools.py            # 18-tool façade, now registry-driven
+├── computer_tools.py            # 21-tool façade, now registry-driven
 ├── computer_server.py           # unchanged MCP/HTTP/REST/CLI
 ├── local_engine.py              # unchanged rule engine
 ├── vision_agent.py              # unchanged Anthropic agent loop (Phase 4 scope)
@@ -227,13 +227,13 @@ version requirements), and installs plugins dependency-first.
 
 ### 4.6 What the tool layer does
 
-The 18 tools are unchanged. Internally:
+The 21 tools are unchanged. Internally:
 
 - Default Computer/executor creation goes through `ComputerRegistry`.
 - Default Locator creation goes through `LocatorRegistry`.
 - Template matching calls `LocatorInterface.locate` / `wait_until`.
 - Window discovery still uses the neutral `computer.window` layer.
-- The legacy `Screen`/`Executor` objects are retained because the 18 tools and
+- The legacy `Screen`/`Executor` objects are retained because the 21 tools and
   the rule engine depend on their exact coordinate and timing semantics. They
   are now *created by the registered backend* rather than by a direct import.
   Moving the tool layer fully onto `ComputerInterface` is a later phase.
@@ -464,7 +464,7 @@ plugin_registry.install_all(context)
 Still intentionally unchanged / deferred:
 
 - `computer_tools.py` remains a large façade (~838 lines). Its dependencies are
-  now registries, but the 18 tool definitions and handlers were not split.
+  now registries, but the 21 tool definitions and handlers were not split.
 - `computer_server.py`, `vision_agent.py`, `macro_runner.py`, `rule_runner.py`,
   `local_engine.py`, and `computer_client.py` are byte-for-byte unchanged.
 - The Anthropic SDK remains a module-level dependency of `vision_agent.py`

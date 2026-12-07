@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vision-computer"
 dynamic = ["version"]
-description = "Pixel-level desktop automation framework: computer engine, locators, macros, reactive rules, plugins, and 18 model-independent MCP/HTTP tools."
+description = "Pixel-level desktop automation framework: computer engine, locators, macros, reactive rules, plugins, and 21 model-independent MCP/HTTP tools."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -49,7 +49,23 @@ dependencies = [
     "Pillow>=9.0",
     "numpy>=1.21",
     "Flask>=2.0",
+    # Windows screen capture engine (Rust, PyO3, abi3-py312). Built from the
+    # bundled rust-screenshot/ source by build_windows.ps1 into dist/ next to
+    # this package, so install with:
+    #     pip install vision-computer --find-links dist
+    # The marker keeps macOS/Linux installs unchanged. On Windows with Python
+    # older than 3.12 the dependency is skipped and the first capture raises a
+    # clear "Python 3.12 or newer is required" error.
+    "vc-screenshot>=0.1,<0.2; sys_platform == 'win32' and python_version >= '3.12'",
 ]
+
+# Screen capture on Windows is performed in-process by the PyO3 extension
+# `vc_screenshot` (vc_screenshot/_native.pyd, abi3-py312), imported by
+# vision_computer.computer.vc_screenshot_capture. Its source lives in
+# rust-screenshot/ and it is installed automatically as the vc-screenshot
+# dependency above (Windows, Python 3.12+). There is no Python capture
+# fallback. The legacy ctypes DLL binding was removed; this PyO3 extension is
+# the only screen-capture path.
 
 [project.optional-dependencies]
 opencv = ["opencv-python-headless>=4.8"]
@@ -76,13 +92,14 @@ vision-computer = "vision_computer_cli:main"
 [tool.setuptools]
 include-package-data = false
 packages = [
-    "automation",
-    "computer",
-    "core",
-    "interfaces",
-    "locator",
-    "plugins",
-    "runtime",
+    "vision_computer",
+    "vision_computer.automation",
+    "vision_computer.computer",
+    "vision_computer.core",
+    "vision_computer.interfaces",
+    "vision_computer.locator",
+    "vision_computer.plugins",
+    "vision_computer.runtime",
 ]
 py-modules = [
     "compat",
@@ -100,10 +117,10 @@ py-modules = [
 ]
 
 [tool.setuptools.package-data]
-locator = ["_windows_ocr.ps1"]
+"vision_computer.locator" = ["_windows_ocr.ps1"]
 
 [tool.setuptools.dynamic]
-version = { attr = "core.version.__version__" }
+version = { attr = "vision_computer.core.version.__version__" }
 
 [tool.black]
 line-length = 100

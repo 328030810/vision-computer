@@ -10,7 +10,14 @@
 
 ## 安装
 
-需要 Python 3.9+,在你自己的电脑上运行(它要控制的是你这台电脑的屏幕)。
+macOS / Linux 需要 Python 3.9+;**Windows 需要 Python 3.12 或更新版本**(截图组件是 Rust 编写的,按 Python 3.12+ 构建,源码在 `rust-screenshot/`)。在你自己的电脑上运行(它要控制的是你这台电脑的屏幕)。
+
+Windows 上先构建截图组件,再一条命令同时安装两者:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build_windows.ps1
+pip install vision-computer --find-links dist
+```
 
 ```bash
 pip install -r requirements.txt

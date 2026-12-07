@@ -26,9 +26,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from core.errors import LocatorError
-from core.models import BBox, Screenshot
-from locator import (
+from vision_computer.core.errors import LocatorError
+from vision_computer.core.models import BBox, Screenshot
+from vision_computer.locator import (
     BaseLocator,
     ImageLocator,
     LocatorResult,
@@ -39,8 +39,8 @@ from locator import (
     result_to_dict,
     validate_locator_result,
 )
-from locator.base import REQUIRED_RESULT_FIELDS, parse_region
-from locator.model_locator import parse_model_response
+from vision_computer.locator.base import REQUIRED_RESULT_FIELDS, parse_region
+from vision_computer.locator.model_locator import parse_model_response
 from tests.fixtures.generate_fixtures import FIXTURES_DIR, ensure_fixtures
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -583,7 +583,7 @@ class TestOCRLocator(LocatorTestCase):
         self.assertEqual(result.validate(image_size=self.text_scene.size), [])
 
     def test_tesseract_tsv_parser(self):
-        from locator.ocr_locator import _parse_tesseract_tsv
+        from vision_computer.locator.ocr_locator import _parse_tesseract_tsv
         payload = (
             "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
             "5\t1\t1\t1\t1\t1\t10\t20\t30\t40\t95\tSettings\n"
@@ -697,11 +697,11 @@ class TestModelVisionLocator(LocatorTestCase):
 
 class TestLocatorIndependence(unittest.TestCase):
     FORBIDDEN_PREFIXES = ("computer", "computer_core", "computer_tools", "computer_windows",
-                          "computer_server", "pyautogui")
+                          "computer_server", "pyautogui", "vision_computer.computer")
 
     def test_locator_modules_do_not_import_computer_backends(self):
         offenders = {}
-        for path in sorted((PROJECT_ROOT / "locator").glob("*.py")):
+        for path in sorted((PROJECT_ROOT / "vision_computer" / "locator").glob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             imported = set()
             for node in ast.walk(tree):
@@ -710,7 +710,8 @@ class TestLocatorIndependence(unittest.TestCase):
                 elif isinstance(node, ast.ImportFrom) and node.module:
                     imported.add(node.module)
             bad = sorted(name for name in imported
-                         if name.split(".")[0] in self.FORBIDDEN_PREFIXES)
+                         if any(name == p or name.startswith(p + ".")
+                                for p in self.FORBIDDEN_PREFIXES))
             if bad:
                 offenders[path.name] = bad
         self.assertFalse(offenders, f"locator imports Computer backends: {offenders}")
@@ -718,9 +719,9 @@ class TestLocatorIndependence(unittest.TestCase):
     def test_locator_package_imports_without_ai_sdks(self):
         # The model locator imports its provider SDK lazily; importing the
         # package must not require anthropic/openai.
-        import locator as package
+        import vision_computer.locator as package
         self.assertTrue(hasattr(package, "ModelVisionLocator"))
-        source = (PROJECT_ROOT / "locator" / "model_locator.py").read_text(encoding="utf-8")
+        source = (PROJECT_ROOT / "vision_computer" / "locator" / "model_locator.py").read_text(encoding="utf-8")
         module_tree = ast.parse(source)
         top_level_imports = []
         for node in module_tree.body:

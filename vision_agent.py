@@ -37,7 +37,10 @@ except Exception:
 try:
     import anthropic
 except ImportError as e:
-    sys.exit(f"缺少依赖:{e.name}\n请先运行:pip install -r requirements.txt")
+    # Never call sys.exit() at import time: this module is importable as a library.
+    raise ImportError(
+        f"缺少依赖:{e.name or e}。请先运行:pip install vision-computer[anthropic]"
+    ) from e
 
 # 屏幕/执行器已拆到 computer_core.py(不依赖 anthropic,供通用 agent 工具复用);这里原样引入,保持旧名字可用
 from computer_core import (  # noqa: E402,F401

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-05T16:55:07.135554+00:00",
+  "generated_at": "2026-12-06T15:33:37.353434+00:00",
   "environment": {
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",
     "match_backend": "opencv",
     "numpy": "2.5.5",
     "cv2": "5.1.0",
-    "PIL": "12.3.0"
+    "PIL": "13.0.0"
   },
   "accuracy": {
     "tolerance_px": 5.0,
@@ -793,11 +793,11 @@
     "resolutions": {
       "640x480": {
         "runs": 10,
-        "avg_ms": 28.115,
-        "median_ms": 27.726,
-        "worst_ms": 31.157,
-        "best_ms": 27.067,
-        "stdev_ms": 1.24,
+        "avg_ms": 28.748,
+        "median_ms": 28.861,
+        "worst_ms": 29.258,
+        "best_ms": 27.578,
+        "stdev_ms": 0.476,
         "image_size": [
           640,
           480
@@ -807,11 +807,11 @@
       },
       "1280x720": {
         "runs": 10,
-        "avg_ms": 80.243,
-        "median_ms": 80.133,
-        "worst_ms": 82.016,
-        "best_ms": 79.184,
-        "stdev_ms": 0.85,
+        "avg_ms": 83.679,
+        "median_ms": 83.768,
+        "worst_ms": 85.596,
+        "best_ms": 82.097,
+        "stdev_ms": 0.999,
         "image_size": [
           1280,
           720
@@ -821,11 +821,11 @@
       },
       "1920x1080": {
         "runs": 10,
-        "avg_ms": 193.526,
-        "median_ms": 193.809,
-        "worst_ms": 195.134,
-        "best_ms": 191.896,
-        "stdev_ms": 0.96,
+        "avg_ms": 201.725,
+        "median_ms": 199.266,
+        "worst_ms": 209.596,
+        "best_ms": 197.24,
+        "stdev_ms": 4.228,
         "image_size": [
           1920,
           1080
@@ -836,19 +836,19 @@
     },
     "overall": {
       "runs": 30,
-      "avg_ms": 100.628,
-      "median_ms": 80.133,
-      "worst_ms": 195.134,
-      "best_ms": 27.067,
-      "stdev_ms": 69.058
+      "avg_ms": 104.717,
+      "median_ms": 83.768,
+      "worst_ms": 209.596,
+      "best_ms": 27.578,
+      "stdev_ms": 72.212
     }
   },
   "ocr": {
     "available": true,
     "backend": "windows_media_ocr",
     "runs": 3,
-    "avg_ms": 453.547,
-    "worst_ms": 458.24,
+    "avg_ms": 435.958,
+    "worst_ms": 439.291,
     "correct": 3,
     "total": 3,
     "tolerance_px": 12.0,
@@ -861,5 +861,5 @@
     "reason": "NOT VERIFIED: No model API key configured (set ANTHROPIC_API_KEY or VISION_MODEL_API_KEY)",
     "live_call": "NOT VERIFIED: live model API call intentionally not run in this benchmark (requires an approved key and costs money)"
   },
-  "finished_at": "2026-12-05T16:55:14.218352+00:00"
+  "finished_at": "2026-12-06T15:33:44.629511+00:00"
 }

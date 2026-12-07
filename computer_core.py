@@ -10,7 +10,7 @@
 
 旧名字全部保留,现有脚本 `from computer_core import Screen, Executor, ...` 不需要改。
 新代码请用:
-    from computer import get_computer
+    from vision_computer.computer import get_computer
     computer = get_computer()          # 返回实现 ComputerInterface 的后端
     computer.connect(); computer.get_screenshot(); computer.click(...)
 
@@ -28,7 +28,7 @@ from contextlib import contextmanager  # noqa: F401
 from pathlib import Path  # noqa: F401
 
 # Re-export the legacy primitives exactly (same objects as the old module).
-from computer.desktop import (  # noqa: F401
+from vision_computer.computer.desktop import (  # noqa: F401
     IS_MAC,
     IS_WIN,
     KEY_ALIASES,
@@ -49,9 +49,9 @@ from computer.desktop import (  # noqa: F401
 )
 
 # New architecture entry points (additive).
-from computer import get_computer as create_computer  # noqa: F401
-from core.models import Action, ActionResult, Capability, CoordinateSpace, Device, Screenshot  # noqa: F401
-from interfaces.computer import ComputerInterface  # noqa: F401
+from vision_computer.computer import get_computer as create_computer  # noqa: F401
+from vision_computer.core.models import Action, ActionResult, Capability, CoordinateSpace, Device, Screenshot  # noqa: F401
+from vision_computer.interfaces.computer import ComputerInterface  # noqa: F401
 
 default_computer = create_computer
 

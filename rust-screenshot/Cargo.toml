@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/screenshot-core",
+    "crates/screenshot-windows",
+    "crates/screenshot-feedback",
+    "crates/screenshot-cli",
+    "crates/screenshot-benchmark",
+    "crates/vc-screenshot-pyo3",
+]
+# Keep the Phase 0 probe as an independent package. It is a diagnostic
+# artifact, not part of the Phase 1 workspace.
+exclude = ["probe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"

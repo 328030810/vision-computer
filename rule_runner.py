@@ -31,16 +31,19 @@ import time
 from argparse import Namespace
 from pathlib import Path
 
-from automation.actions import describe
-from automation.rule_engine import Rule, RuleEngine, RuleEngineError
-from computer import get_computer
-from core.errors import ComputerConnectionError, ComputerError, LocatorError, RuleError
-from locator.image_locator import ImageLocator, backend_name as match_backend_name
+from vision_computer.automation.actions import describe
+from vision_computer.automation.rule_engine import Rule, RuleEngine, RuleEngineError
+from vision_computer.computer import get_computer
+from vision_computer.core.errors import ComputerConnectionError, ComputerError, LocatorError, RuleError
+from vision_computer.locator.image_locator import ImageLocator, backend_name as match_backend_name
 
 try:
     import pyautogui
 except ImportError as e:
-    sys.exit(f"缺少依赖:{e.name}\n请先运行:pip install -r requirements.txt")
+    # Never call sys.exit() at import time: this module is importable as a library.
+    raise ImportError(
+        f"缺少依赖:{e.name or e}。请先运行:pip install -r requirements.txt"
+    ) from e
 
 #: Kept as a module-level name for compatibility.  The Anthropic SDK itself is
 #: imported lazily inside :func:`assist`, so local rule mode works without it.
@@ -60,7 +63,7 @@ def assist(args, ex_assist, screen, goal: str, rules, unknown_after: float,
     except ImportError as e:  # noqa: BLE001
         raise RuleError(f"--ask-claude 需要额外依赖: {e.name}") from e
     if screen is None or ex_assist is None:
-        from computer.desktop import PyAutoGUIScreen, PyAutoGUIExecutor
+        from vision_computer.computer.desktop import PyAutoGUIScreen, PyAutoGUIExecutor
         screen = screen if screen is not None else PyAutoGUIScreen()
         ex_assist = (ex_assist if ex_assist is not None
                      else PyAutoGUIExecutor(screen, delay=0.5))

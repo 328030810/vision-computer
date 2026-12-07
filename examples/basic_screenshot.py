@@ -23,8 +23,8 @@ _ROOT = Path(__file__).resolve().parents[1]
 if (_ROOT / "computer").is_dir() and str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from computer import get_computer
-from core.errors import ComputerConnectionError, ComputerError
+from vision_computer.computer import get_computer
+from vision_computer.core.errors import ComputerConnectionError, ComputerError
 
 
 def _parse_region(text: str | None):

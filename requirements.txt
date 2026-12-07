@@ -5,3 +5,13 @@ pyperclip
 Pillow
 numpy
 opencv-python
+# Screen capture on Windows (Python 3.12+ required): the PyO3 extension
+# vc_screenshot (vc_screenshot/_native.pyd, abi3-py312) is imported in-process
+# by vision_computer.computer.vc_screenshot_capture. Its source is in
+# rust-screenshot/. Build and install it from a source checkout with:
+#   powershell -File build_windows.ps1
+#   python -m pip install vc-screenshot --find-links dist
+# (installing the vision-computer package pulls it in automatically).
+# There is no Python capture fallback. mss is still used on macOS/Linux.
+# The legacy ctypes DLL binding was removed; this PyO3 extension is the only
+# Windows screen-capture path.

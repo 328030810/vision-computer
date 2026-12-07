@@ -31,7 +31,7 @@ or a VM console session).
 ### 1.1 Single-desktop rule
 
 One desktop should be driven by one Vision Computer process at a time. The
-18-tool `ComputerTools` layer serializes calls with an internal lock; multiple
+21-tool `ComputerTools` layer serializes calls with an internal lock; multiple
 processes do not coordinate. If several agents must share a desktop, put one
 HTTP server in front and let clients queue through it.
 
@@ -84,7 +84,7 @@ vision-computer doctor
 vision-computer tools mcp | python -c "import json,sys; print(len(json.load(sys.stdin)))"
 ```
 
-The last command must print `18`.
+The last command must print `21`.
 
 ---
 
@@ -325,7 +325,7 @@ triggered) and on repeated 5xx responses.
 - Build and test the exact wheel in a staging desktop.
 - Keep the previous wheel and config for rollback.
 - Back up `templates/`, config JSON, plugins and audit logs.
-- After upgrade, re-run `vision-computer doctor`, the 18-tool check and a
+- After upgrade, re-run `vision-computer doctor`, the 21-tool check and a
   read-only smoke test.
 - Platform claims must be re-verified after OS, driver, display-scaling or
   remote-desktop changes. `PLATFORM_SUPPORT.md` records the current evidence.
@@ -345,7 +345,7 @@ triggered) and on repeated 5xx responses.
 - [ ] Interactive desktop, logged in, unlocked, not session 0.
 - [ ] Supported/verified platform documented; NOT VERIFIED risks accepted.
 - [ ] Exact version pinned; hashes verified.
-- [ ] Base install smoke test passes; 18 tools listed.
+- [ ] Base install smoke test passes; 21 tools listed.
 - [ ] `vision-computer doctor` reviewed.
 - [ ] Token set; loopback bind; TLS proxy if remote.
 - [ ] `Host`/`Origin` allowlists configured.

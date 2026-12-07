@@ -1,2 +1,0 @@
-[console_scripts]
-vision-computer = vision_computer_cli:main

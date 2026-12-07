@@ -32,21 +32,21 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.errors import DependencyError, PluginError, RegistryError  # noqa: E402
-from interfaces.plugin import PluginContext, PluginManifest  # noqa: E402
-from plugins.base import BasePlugin, PluginTool, PluginToolRegistry  # noqa: E402
-from plugins.manifest import CORE_VERSION, Manifest, load_manifest  # noqa: E402
-from runtime.dependency_resolver import (  # noqa: E402
+from vision_computer.core.errors import DependencyError, PluginError, RegistryError  # noqa: E402
+from vision_computer.interfaces.plugin import PluginContext, PluginManifest  # noqa: E402
+from vision_computer.plugins.base import BasePlugin, PluginTool, PluginToolRegistry  # noqa: E402
+from vision_computer.plugins.manifest import CORE_VERSION, Manifest, load_manifest  # noqa: E402
+from vision_computer.runtime.dependency_resolver import (  # noqa: E402
     check_plugin_dependencies,
     check_version_conflict,
     resolve_dependencies,
 )
-from runtime.plugin_registry import PluginRegistry, PluginState  # noqa: E402
+from vision_computer.runtime.plugin_registry import PluginRegistry, PluginState  # noqa: E402
 
-EXAMPLES = ROOT / "plugins" / "examples"
+EXAMPLES = ROOT / "vision_computer" / "plugins" / "examples"
 
 _PLUGIN_TEMPLATE = '''\
-from plugins.base import BasePlugin, PluginTool
+from vision_computer.plugins.base import BasePlugin, PluginTool
 
 
 class TestPlugin(BasePlugin):

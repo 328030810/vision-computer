@@ -1,0 +1,4 @@
+# Bundled Rust screenshot engine: build output and the local wheelhouse
+rust-screenshot/target/
+rust-screenshot/probe/target/
+dist/
